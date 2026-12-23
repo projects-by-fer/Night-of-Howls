@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b2546">
+  <title>Juego Lobo | Sala de espera</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+      color: #eef1fa;
+      background: #151d3a;
+      font-synthesis: none;
+    }
+
+    @keyframes participant-float {
+      to { translate: 0 -8px; }
+    }
+
+    @keyframes waiting-dots {
+      0%, 24% { width: 0; }
+      25%, 49% { width: 1ch; }
+      50%, 74% { width: 2ch; }
+      75%, 100% { width: 3ch; }
+    }
+
+    @keyframes participant-into-crystal {
+      to {
+        left: 50%;
+        top: var(--ball-center-y);
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.04);
+      }
+    }
+
+    @keyframes crystal-receive {
+      0%, 100% { scale: 1; filter: brightness(1); }
+      48% { scale: 1.24; filter: brightness(1.5); }
+    }
+
+    @keyframes night-shade-in {
+      to { opacity: 0.32; }
+    }
+
+    @keyframes moonrise {
+      0% { opacity: 0; transform: translateY(-90px) scale(0.82); }
+      48% { opacity: 0.95; }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes night-cloud-left {
+      0% { opacity: 0; transform: translate(-90px, -24px); }
+      28% { opacity: 0.48; }
+      100% { opacity: 0.4; transform: translate(28px, 0); }
+    }
+
+    @keyframes night-cloud-right {
+      0% { opacity: 0; transform: translate(90px, -18px); }
+      34% { opacity: 0.42; }
+      100% { opacity: 0.35; transform: translate(-24px, 0); }
+    }
+
+    @keyframes room-return-enter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100%;
+      min-width: 320px;
+      height: 100vh;
+      height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(86, 108, 174, 0.3), transparent 42%),
+        radial-gradient(ellipse at 76% 18%, rgba(89, 106, 159, 0.42), transparent 33%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 13% 24%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 31% 12%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 54% 21%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 82% 36%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 72% 70%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 18% 62%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 91% 78%, #fff 50%, transparent 65%);
+    }
+
+    .night-scene {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    body.night-arrival .night-scene,
+    body.night-mode .night-scene {
+      visibility: visible;
+    }
+
+    .night-shade {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: radial-gradient(ellipse at 50% 35%, rgba(12, 19, 51, 0.12), rgba(6, 11, 34, 0.42));
+    }
+
+    body.night-arrival .night-shade {
+      animation: night-shade-in 7s ease-in-out var(--night-animation-delay, 0ms) both;
+    }
+
+    body.night-mode .night-shade {
+      opacity: 0.32;
+    }
+
+    .night-moon {
+      position: absolute;
+      top: 9%;
+      right: 14%;
+      width: clamp(54px, 8vw, 94px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 30% 31%, rgba(140, 151, 185, 0.26) 0 8%, transparent 9%),
+        radial-gradient(circle at 68% 64%, rgba(140, 151, 185, 0.2) 0 11%, transparent 12%),
+        linear-gradient(145deg, #fffef2, #cbd9ff);
+      box-shadow: 0 0 34px 10px rgba(201, 218, 255, 0.36);
+      transform: translateY(-90px) scale(0.82);
+    }
+
+    body.night-arrival .night-moon {
+      animation: moonrise 7s ease-out var(--night-animation-delay, 0ms) both;
+    }
+
+    body.night-mode .night-moon {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .night-cloud {
+      position: absolute;
+      width: clamp(170px, 24vw, 300px);
+      height: 45px;
+      border: 1px solid rgba(204, 218, 255, 0.22);
+      border-radius: 999px;
+      opacity: 0;
+      background: rgba(136, 155, 203, 0.2);
+      box-shadow: inset 0 0 18px rgba(228, 236, 255, 0.08), 0 0 24px rgba(121, 145, 207, 0.1);
+    }
+
+    .night-cloud::before,
+    .night-cloud::after {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .night-cloud::before {
+      left: 20%;
+      width: 52px;
+      height: 52px;
+    }
+
+    .night-cloud::after {
+      right: 18%;
+      width: 66px;
+      height: 62px;
+    }
+
+    .night-cloud-one {
+      top: 20%;
+      left: 8%;
+    }
+
+    .night-cloud-two {
+      top: 34%;
+      right: 7%;
+      width: clamp(150px, 20vw, 250px);
+      transform: translateX(-24px);
+    }
+
+    body.night-arrival .night-cloud-one {
+      animation: night-cloud-left 7s ease-in-out var(--night-animation-delay, 0ms) both;
+    }
+
+    body.night-arrival .night-cloud-two {
+      animation: night-cloud-right 7s ease-in-out var(--night-animation-delay, 0ms) both;
+    }
+
+    body.night-mode .night-cloud-one {
+      opacity: 0.4;
+      transform: translate(28px, 0);
+    }
+
+    body.night-mode .night-cloud-two {
+      opacity: 0.35;
+      transform: translate(-24px, 0);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 32px));
+      height: min(820px, calc(100svh - 32px));
+      min-height: 420px;
+      padding: clamp(14px, 2.4vh, 26px) clamp(16px, 4vw, 48px);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(212, 221, 255, 0.2);
+      border-radius: 30px;
+      background: rgba(24, 32, 59, 0.84);
+      box-shadow: 0 24px 70px rgba(4, 9, 28, 0.48);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    body.room-returning main {
+      animation: room-return-enter 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .room-header {
+      position: relative;
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+    }
+
+    .code-group {
+      grid-column: 2;
+      text-align: center;
+    }
+
+    #add-bot {
+      justify-self: start;
+    }
+
+    .code-label {
+      margin: 0;
+      color: #bdc5da;
+      font-size: clamp(0.78rem, 1.8vw, 0.95rem);
+    }
+
+    .room-code {
+      display: inline-flex;
+      align-items: center;
+      margin: 4px 0 3px;
+      color: #fff4d8;
+      font-size: clamp(1.55rem, 4vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      text-shadow: 0 0 20px rgba(243, 218, 164, 0.32);
+    }
+
+    .copy-code {
+      width: 38px;
+      height: 38px;
+      margin-left: 10px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 244, 216, 0.35);
+      border-radius: 12px;
+      color: #fff4d8;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .copy-code:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.17);
+    }
+
+    .copy-code svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .copy-status {
+      min-height: 1em;
+      margin: 0;
+      color: #a9f3c7;
+      font-size: 0.76rem;
+    }
+
+    .arena {
+      position: relative;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: grid;
+      place-items: center;
+      margin: 8px 0 12px;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .crystal-glow {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: clamp(180px, 34vw, 370px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      translate: -50% -50%;
+      background: radial-gradient(circle, rgba(225, 104, 255, 0.3), rgba(139, 86, 220, 0.17) 48%, transparent 72%);
+      filter: blur(12px);
+      animation: pulse 3.2s ease-in-out infinite alternate, glow-hue 10s linear infinite;
+    }
+
+    .magic-ball {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      width: clamp(160px, min(26vw, 34vh), 240px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 5px solid rgba(249, 218, 255, 0.72);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 29% 23%, rgba(255, 255, 255, 0.9) 0 2%, transparent 3%),
+        radial-gradient(ellipse at 71% 28%, rgba(255, 224, 255, 0.95) 0 1.2%, transparent 1.7%),
+        radial-gradient(ellipse at 35% 76%, rgba(255, 255, 255, 0.42), transparent 25%),
+        radial-gradient(ellipse at 60% 83%, rgba(250, 158, 255, 0.9), transparent 48%),
+        radial-gradient(ellipse at 36% 42%, #f5a8ff 0%, #ba4fe0 42%, #671e91 76%, #321245 100%);
+      box-shadow:
+        inset -15px -18px 30px rgba(30, 8, 48, 0.64),
+        inset 9px 10px 24px rgba(255, 234, 255, 0.42),
+        0 0 0 6px rgba(72, 24, 89, 0.82),
+        0 0 36px 13px rgba(216, 94, 255, 0.38);
+      animation: ball-color-shift 12s linear infinite, ball-float 3.4s ease-in-out infinite alternate;
+    }
+
+    .magic-ball::before,
+    .magic-ball::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+    }
+
+    .magic-ball::before {
+      inset: 9% 12%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      transform: rotate(-35deg);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+    }
+
+    .magic-ball::after {
+      top: 18%;
+      right: 23%;
+      width: 22%;
+      aspect-ratio: 1;
+      background: #fff;
+      clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+      filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #ff8aff);
+      animation: sparkle 1.8s ease-in-out infinite alternate;
+    }
+
+    .ball-small-sparkle {
+      position: absolute;
+      z-index: 2;
+      top: 26%;
+      left: 24%;
+      width: 12%;
+      aspect-ratio: 1;
+      background: #fff;
+      clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #ffa0ff);
+      animation: sparkle 1.4s ease-in-out infinite alternate-reverse;
+    }
+
+    .orb-stand {
+      position: absolute;
+      z-index: 0;
+      top: calc(50% + clamp(63px, 10.5vw, 108px));
+      left: 50%;
+      width: clamp(104px, 18vw, 190px);
+      height: clamp(24px, 4vh, 38px);
+      transform: translateX(-50%);
+      clip-path: polygon(18% 0, 82% 0, 100% 83%, 91% 100%, 9% 100%, 0 83%);
+      border-radius: 0 0 45% 45%;
+      background: linear-gradient(180deg, #f8df83 0%, #b78337 28%, #704525 82%, #efcb66 100%);
+      filter: drop-shadow(0 6px 6px rgba(5, 5, 20, 0.45));
+    }
+
+    .orb-stand::after {
+      position: absolute;
+      inset: 22% 13% auto;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 246, 184, 0.72);
+      content: "";
+    }
+
+    @keyframes pulse {
+      to { scale: 1.12; opacity: 0.75; }
+    }
+
+    @keyframes ball-float {
+      to { translate: 0 -5px; }
+    }
+
+    @keyframes ball-color-shift {
+      to { filter: hue-rotate(32deg) saturate(1.12); }
+    }
+
+    @keyframes glow-hue {
+      to { filter: blur(12px) hue-rotate(55deg); }
+    }
+
+    @keyframes sparkle {
+      from { opacity: 0.6; transform: scale(0.78) rotate(-12deg); }
+      to { opacity: 1; transform: scale(1.08) rotate(12deg); }
+    }
+
+    .participant-grid {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .participant {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      transform: translateX(-50%);
+      scale: 1;
+      pointer-events: auto;
+      animation: participant-float 2.8s ease-in-out infinite alternate;
+      animation-delay: var(--float-delay, 0s);
+      transition: opacity 480ms ease, scale 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .participant-entering {
+      opacity: 0;
+      scale: 0.55;
+    }
+
+    .role-deal-transition .participant {
+      z-index: 4;
+      transition: none;
+      animation: participant-into-crystal 1.35s cubic-bezier(0.6, 0, 0.9, 0.4) var(--deal-delay, 0s) forwards;
+    }
+
+    .role-deal-transition .magic-ball {
+      animation: crystal-receive 1.8s ease-in-out both;
+    }
+
+    .participant-bubble {
+      width: 64px;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 2px solid rgba(213, 227, 255, 0.68);
+      border-radius: 50%;
+      background: rgba(14, 21, 44, 0.88);
+      box-shadow: 0 0 18px rgba(131, 167, 255, 0.3);
+    }
+
+    .participant-bubble img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .participant-name {
+      width: 100%;
+      overflow: hidden;
+      color: #eef1fa;
+      font-size: clamp(0.58rem, 1.5vh, 0.78rem);
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ready-check {
+      position: absolute;
+      top: -5px;
+      right: -3px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #d5ffe8;
+      border-radius: 50%;
+      color: #0e392a;
+      background: #8df0b8;
+      box-shadow: 0 0 13px rgba(141, 240, 184, 0.82);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .room-footer {
+      flex: 0 0 auto;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      min-height: 52px;
+      padding-bottom: 40px;
+    }
+
+    .status {
+      min-height: 1.2em;
+      margin: 0;
+      color: #bdc5da;
+      font-size: clamp(0.76rem, 1.8vw, 0.92rem);
+    }
+
+    .waiting-dots {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      margin-left: 2px;
+      white-space: nowrap;
+      animation: waiting-dots 1.2s steps(1, end) infinite;
+    }
+
+    .action {
+      min-width: 166px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid rgba(210, 220, 255, 0.3);
+      border-radius: 15px;
+      color: #eef1fa;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
+    }
+
+    .action:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .action-primary {
+      border-color: transparent;
+      color: #252b44;
+      background: linear-gradient(135deg, #fff1c7, #e4bb83);
+    }
+
+    .action-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fff8df, #f1ce96);
+    }
+
+    .action:focus-visible,
+    .back-link:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    .action:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      position: absolute;
+      right: 20px;
+      bottom: 18px;
+      min-height: 38px;
+      padding: 8px 18px;
+      display: inline-flex;
+      align-items: center;
+      color: #d7def1;
+      border: 1px solid rgba(212, 221, 255, 0.42);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .back-link:hover {
+      border-color: rgba(232, 165, 120, 0.78);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .error-state {
+      margin: auto;
+    }
+
+    .error-state h1 {
+      margin-bottom: 12px;
+    }
+
+    .error-state p {
+      color: #bdc5da;
+      line-height: 1.6;
+    }
+
+    @media (max-height: 560px) {
+      main {
+        min-height: 0;
+        height: calc(100svh - 16px);
+        padding: 8px 16px;
+      }
+
+      .room-code {
+        font-size: 1.45rem;
+      }
+
+      .room-footer {
+        gap: 4px;
+      }
+
+      .action {
+        min-height: 40px;
+      }
+
+      .arena {
+        margin-bottom: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: calc(100% - 16px);
+        height: calc(100svh - 16px);
+        min-height: 0;
+        padding: 14px 10px;
+        border-radius: 22px;
+      }
+
+      .participant-grid {
+        overflow: visible;
+      }
+
+      .participant {
+        width: calc(64px * var(--size, 1));
+      }
+
+      .participant-bubble {
+        width: calc(clamp(44px, 14vw, 62px) * var(--size, 1));
+      }
+
+      .participant-name {
+        font-size: 0.58rem;
+      }
+
+      .magic-ball {
+        width: clamp(140px, min(45vw, 34vh), 210px);
+      }
+
+      .orb-stand {
+        top: calc(50% + clamp(56px, 20vw, 82px));
+        width: clamp(94px, 34vw, 142px);
+      }
+
+      .action {
+        min-width: 140px;
+        min-height: 42px;
+        padding: 0 12px;
+        font-size: 0.8rem;
+      }
+
+      .room-header {
+        grid-template-columns: 1fr;
+      }
+
+      .code-group {
+        grid-column: 1;
+        padding-top: 37px;
+      }
+
+      #add-bot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 126px;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 0.75rem;
+      }
+
+      .back-link {
+        right: 12px;
+        bottom: 12px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="night-scene" aria-hidden="true">
+    <div class="night-shade"></div>
+    <div class="night-moon"></div>
+    <div class="night-cloud night-cloud-one"></div>
+    <div class="night-cloud night-cloud-two"></div>
+  </div>
+  <main id="lobby">
+    <header class="room-header">
+      <button id="add-bot" class="action" type="button">Agregar bots</button>
+      <div class="code-group">
+        <p class="code-label">Comparte este código para invitar a tus amigos</p>
+        <div class="room-code">
+          <span id="room-code"></span>
+          <button id="copy-code" class="copy-code" type="button" aria-label="Copiar código de sala" title="Copiar código">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </button>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <section class="arena" aria-label="Integrantes de la sala">
+      <div class="crystal-glow" aria-hidden="true"></div>
+      <div class="orb-stand" aria-hidden="true"></div>
+      <div class="magic-ball" aria-hidden="true"><span class="ball-small-sparkle"></span></div>
+      <div id="participant-grid" class="participant-grid"></div>
+    </section>
+
+    <footer class="room-footer">
+      <p id="lobby-status" class="status" role="status" aria-live="polite"></p>
+      <button id="ready-button" class="action action-primary" type="button">Estoy listo</button>
+    </footer>
+    <a id="exit-room" class="back-link" href="inicio.html">Salir de la sala</a>
+  </main>
+
+  <script>
+    const storageKey = "nightOfHowlsRooms";
+    const avatarNames = [
+      "Alpaca", "Ardilla roja", "Búho", "Cabrita", "Castor", "Cerdito", "Ciervo",
+      "Conejito blanco", "Erizo", "Foca", "Gatito carey", "Hurón", "Koala",
+      "Mapache", "Nutria marina", "Osito café", "Oveja", "Panda", "Patito",
+      "Perro salchicha", "Pingüino", "Ranita", "Tejón", "Vaquita", "Zorrito naranja"
+    ];
+    const code = new URLSearchParams(window.location.search).get("codigo");
+    const playerId = sessionStorage.getItem("nightOfHowlsPlayerId");
+    if (sessionStorage.getItem("nightOfHowlsReturnToRoom") === "true") {
+      sessionStorage.removeItem("nightOfHowlsReturnToRoom");
+      document.body.classList.add("room-returning");
+    }
+    const participantGrid = document.getElementById("participant-grid");
+    const readyButton = document.getElementById("ready-button");
+    const lobbyStatus = document.getElementById("lobby-status");
+    const addBotButton = document.getElementById("add-bot");
+    const exitRoomLink = document.getElementById("exit-room");
+    const arena = document.querySelector(".arena");
+    let knownPlayerIds = null;
+    let joiningPlayerId = sessionStorage.getItem("nightOfHowlsJoiningPlayerId");
+    let roleTransitionStarted = false;
+    let nightTransitionStarted = false;
+    let room;
+
+    function readRooms() {
+      return JSON.parse(localStorage.getItem(storageKey) || "{}");
+    }
+
+    function saveRoom() {
+      const rooms = readRooms();
+      rooms[code] = room;
+      localStorage.setItem(storageKey, JSON.stringify(rooms));
+    }
+
+    function showWaitingStatus() {
+      const dots = document.createElement("span");
+      dots.className = "waiting-dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.textContent = "...";
+      lobbyStatus.replaceChildren("Esperando", dots);
+    }
+
+    function shuffle(values) {
+      const shuffled = [...values];
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function assignRoomRoles() {
+      const roles = [];
+      const wolfCount = Math.min(room.players.length, Math.max(1, Number(room.wolves) || 1));
+      roles.push(...Array(wolfCount).fill("Lobo"));
+
+      const hunterCount = room.hunterEnabled
+        ? Math.min(room.players.length - roles.length, Math.max(0, Number(room.hunters) || 0))
+        : 0;
+      roles.push(...Array(hunterCount).fill("Cazador"));
+
+      const specialRoles = shuffle(["Vidente", "Medico", "Hechicera"]);
+      roles.push(...specialRoles.slice(0, room.players.length - roles.length));
+      while (roles.length < room.players.length) roles.push("Aldeano");
+
+      shuffle(roles).forEach((role, index) => {
+        room.players[index].role = role;
+        room.players[index].roleSeen = Boolean(room.players[index].bot);
+        room.players[index].alive = true;
+      });
+      room.rolesAssigned = true;
+      room.gameStarted = true;
+      room.phase = "dealing";
+    }
+
+    function startRoleTransition() {
+      if (roleTransitionStarted) return;
+      roleTransitionStarted = true;
+      document.body.classList.add("role-deal-transition");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(() => {
+        window.location.href = `roles.html?codigo=${encodeURIComponent(code)}`;
+      }, prefersReducedMotion ? 0 : 2300);
+    }
+
+    function startNightTransition(startedAt) {
+      if (nightTransitionStarted) return;
+      nightTransitionStarted = true;
+      const duration = 7000;
+      const animationStart = Number(startedAt) || Date.now();
+      const elapsed = Math.max(0, Date.now() - animationStart);
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReducedMotion || elapsed >= duration) {
+        document.body.classList.add("night-mode");
+        return;
+      }
+
+      document.body.style.setProperty("--night-animation-delay", `${-elapsed}ms`);
+      document.body.classList.add("night-arrival");
+      window.setTimeout(() => {
+        document.body.classList.remove("night-arrival");
+        document.body.classList.add("night-mode");
+        document.body.style.removeProperty("--night-animation-delay");
+      }, duration - elapsed);
+    }
+
+    function renderMissingRoom() {
+      document.getElementById("lobby").innerHTML =
+        '<section class="error-state"><h1>Sala no encontrada</h1>' +
+        '<p>El código no existe en este navegador o la sala ya no está disponible.</p>' +
+        '<a class="back-link" href="inicio.html">Volver al inicio</a></section>';
+    }
+
+    function render() {
+      const rooms = readRooms();
+      room = rooms[code];
+      if (!room || !playerId || !room.players.some((player) => player.id === playerId)) {
+        renderMissingRoom();
+        return;
+      }
+
+      document.getElementById("room-code").textContent = room.code;
+      participantGrid.replaceChildren();
+
+      const magicBall = document.querySelector(".magic-ball");
+      const crystalGlow = document.querySelector(".crystal-glow");
+      const orbStand = document.querySelector(".orb-stand");
+      magicBall.style.removeProperty("width");
+      const preferredBallSize = magicBall.getBoundingClientRect().width;
+      const standHeight = orbStand.getBoundingClientRect().height;
+      const ballCenterY = arena.clientHeight - standHeight - preferredBallSize / 2 + 11;
+      arena.style.setProperty("--ball-center-y", `${ballCenterY}px`);
+      magicBall.style.top = `${ballCenterY}px`;
+      crystalGlow.style.top = `${ballCenterY}px`;
+      orbStand.style.width = `${preferredBallSize * 0.82}px`;
+      orbStand.style.top = `${arena.clientHeight - standHeight + 3}px`;
+
+      const baseBubbleSize = window.matchMedia("(max-width: 520px)").matches
+        ? Math.min(62, Math.max(44, window.innerWidth * 0.14))
+        : Math.max(52, Math.min(94, window.innerHeight * 0.09));
+      const headerBottom = document.querySelector(".room-header").getBoundingClientRect().bottom;
+      const arenaTop = arena.getBoundingClientRect().top;
+      const topBoundary = Math.max(0, headerBottom + 8 - arenaTop);
+      const maxLayers = Math.min(2, Math.ceil(room.players.length / 10));
+      const playersPerLayer = Math.ceil(room.players.length / maxLayers);
+      const bubbleSizeFactors = [0.82, 1.12, 0.9, 1.18, 0.96, 1.08, 0.86, 1.02, 1.15, 0.92];
+      const maxAvatarSize = baseBubbleSize * Math.max(...bubbleSizeFactors);
+      const angleOffsets = [-1, 0.7, -0.4, 1, -0.8, 0.35, -0.65, 0.9, -0.1, 0.5];
+      const radiusOffsets = [-0.12, 0.1, -0.04, 0.14, -0.1, 0.05, 0.12, -0.08, 0.02, -0.06];
+      const getArcLayout = (scale) => {
+        const largestAvatar = maxAvatarSize * scale;
+        const requiredSpacingRadius = playersPerLayer > 1
+          ? (largestAvatar + 6) /
+            (2 * Math.sin(Math.PI * 0.88 / (2 * (playersPerLayer + 1))))
+          : 0;
+        const firstRadius = Math.max(
+          preferredBallSize / 2 + largestAvatar / 2 + 20,
+          requiredSpacingRadius
+        );
+        const rowGap = largestAvatar + 26;
+        const lastRadius = firstRadius + (maxLayers - 1) * rowGap + largestAvatar * 0.14;
+        const availableRadius = Math.max(0, Math.min(
+          arena.clientWidth / 2 - largestAvatar * 0.58 - 8,
+          ballCenterY - topBoundary - largestAvatar / 2 - 10
+        ));
+        return { firstRadius, lastRadius, availableRadius };
+      };
+      let lowScale = 0.15;
+      let highScale = 1;
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const midScale = (lowScale + highScale) / 2;
+        const layout = getArcLayout(midScale);
+        if (layout.lastRadius <= layout.availableRadius) {
+          lowScale = midScale;
+        } else {
+          highScale = midScale;
+        }
+      }
+      const bubbleScale = lowScale;
+      const arcLayout = getArcLayout(bubbleScale);
+      const rowGap = maxAvatarSize * bubbleScale + 26;
+      room.players.forEach((player, index) => {
+        const isNewPlayer = player.id === joiningPlayerId ||
+          (knownPlayerIds !== null && !knownPlayerIds.has(player.id));
+        const layer = Math.floor(index / playersPerLayer);
+        const positionInLayer = index % playersPerLayer;
+        const playersInLayer = Math.min(playersPerLayer, room.players.length - layer * playersPerLayer);
+        const position = (layer === 0
+          ? (positionInLayer + 0.5) / playersInLayer
+          : (positionInLayer + 1) / (playersInLayer + 1)) +
+          angleOffsets[index % angleOffsets.length] * 0.06 / (playersInLayer + 1);
+        const angle = Math.PI + position * Math.PI;
+        const radius = arcLayout.firstRadius + layer * rowGap +
+          radiusOffsets[index % radiusOffsets.length] * maxAvatarSize * bubbleScale;
+        const x = arena.clientWidth / 2 + Math.cos(angle) * radius;
+        const y = ballCenterY + Math.sin(angle) * radius;
+        const size = bubbleSizeFactors[index % bubbleSizeFactors.length];
+        const avatarSize = baseBubbleSize * size * bubbleScale;
+        const card = document.createElement("div");
+        card.className = "participant";
+        if (isNewPlayer) {
+          card.classList.add("participant-entering");
+        }
+        card.style.setProperty("--float-delay", `${(index % 6) * -0.45}s`);
+        card.style.setProperty("--deal-delay", `${Math.min(index * 0.035, 0.65)}s`);
+        card.style.left = `${x}px`;
+        card.style.top = `${y - avatarSize / 2}px`;
+        card.style.width = `${avatarSize * 1.15}px`;
+        const bubble = document.createElement("div");
+        bubble.className = "participant-bubble";
+        bubble.style.width = `${avatarSize}px`;
+        const image = document.createElement("img");
+        image.src = `PNG/Avatares/${player.avatar}.png`;
+        image.alt = player.avatar;
+        bubble.append(image);
+        card.append(bubble);
+        const name = document.createElement("span");
+        name.className = "participant-name";
+        name.textContent = player.name;
+        card.append(name);
+        if (player.ready) {
+          const check = document.createElement("span");
+          check.className = "ready-check";
+          check.setAttribute("aria-label", "Listo");
+          check.textContent = "✓";
+          card.append(check);
+        }
+        participantGrid.append(card);
+        if (isNewPlayer) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => card.classList.remove("participant-entering"));
+          });
+        }
+      });
+      knownPlayerIds = new Set(room.players.map((player) => player.id));
+      if (joiningPlayerId && knownPlayerIds.has(joiningPlayerId)) {
+        sessionStorage.removeItem("nightOfHowlsJoiningPlayerId");
+        joiningPlayerId = null;
+      }
+
+      const full = room.players.length >= room.maxPlayers;
+      const everyoneReady = full && room.players.every((player) => player.ready);
+      if (everyoneReady && room.hostId === playerId && !room.rolesAssigned) {
+        assignRoomRoles();
+        saveRoom();
+      }
+
+      const currentPlayer = room.players.find((player) => player.id === playerId);
+      exitRoomLink.href = room.hostId === playerId ? "crears.html" : "entrar.html";
+      if (room.rolesAssigned && !currentPlayer.roleSeen) {
+        startRoleTransition();
+      }
+      if (room.phase === "night") {
+        startNightTransition(room.nightStartedAt);
+      }
+      if (room.phase === "dealing" && currentPlayer.roleSeen) {
+        lobbyStatus.textContent = "Esperando a que los demás terminen de leer sus cartas.";
+      } else if (room.phase === "night") {
+        lobbyStatus.textContent = "La noche ha comenzado.";
+      } else if (room.gameStarted) {
+        lobbyStatus.textContent = "¡Todos están listos! La partida comienza.";
+      } else if (currentPlayer.ready) {
+        showWaitingStatus();
+      } else {
+        lobbyStatus.textContent = full
+          ? "Sala completa. ¡Que todos marquen listo para comenzar!"
+          : `Esperando a ${room.maxPlayers - room.players.length} integrante(s) más.`;
+      }
+      readyButton.textContent = currentPlayer.ready ? "Ya estás listo" : "Estoy listo";
+      readyButton.disabled = currentPlayer.ready || room.gameStarted;
+      addBotButton.hidden = room.hostId !== playerId;
+      addBotButton.disabled = full || room.gameStarted;
+    }
+
+    readyButton.addEventListener("click", () => {
+      const currentPlayer = room && room.players.find((player) => player.id === playerId);
+      if (!currentPlayer || currentPlayer.ready || room.gameStarted) return;
+      currentPlayer.ready = true;
+      saveRoom();
+      render();
+    });
+
+    addBotButton.addEventListener("click", () => {
+      if (!room || room.hostId !== playerId || room.gameStarted || room.players.length >= room.maxPlayers) return;
+      const usedAvatars = new Set(room.players.map((player) => player.avatar));
+      const unusedAvatars = avatarNames.filter((avatar) => !usedAvatars.has(avatar));
+      if (!unusedAvatars.length) {
+        document.getElementById("lobby-status").textContent = "No quedan avatares libres para agregar bots.";
+        return;
+      }
+      const avatar = unusedAvatars[Math.floor(Math.random() * unusedAvatars.length)];
+      const botNumber = room.players.filter((player) => player.bot).length + 1;
+      room.players.push({
+        id: `bot-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        name: `Bot ${botNumber}`,
+        avatar,
+        ready: true,
+        bot: true
+      });
+      saveRoom();
+      render();
+    });
+
+    document.getElementById("copy-code").addEventListener("click", async () => {
+      const status = document.getElementById("copy-status");
+      try {
+        await navigator.clipboard.writeText(room.code);
+        status.textContent = "Código copiado";
+      } catch {
+        const input = document.createElement("textarea");
+        input.value = room.code;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.append(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        status.textContent = copied ? "Código copiado" : "No se pudo copiar. Selecciona el código para copiarlo.";
+      }
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === storageKey) render();
+    });
+    window.addEventListener("resize", render);
+
+    if (!code) {
+      renderMissingRoom();
+    } else {
+      render();
+    }
+  </script>
+</body>
+</html>

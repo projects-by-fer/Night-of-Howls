@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b2546">
+  <title>Juego Lobo | Crear sala</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+      --ink: #263248;
+      --muted: #718096;
+      --card: rgba(255, 255, 255, 0.82);
+      --field: rgba(255, 255, 255, 0.43);
+      --line: rgba(113, 128, 150, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      height: 100vh;
+      height: 100svh;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 18% 82%, rgba(255, 255, 255, 0.56), transparent 34%),
+        linear-gradient(145deg, #65bdf4 0%, #8bd3f8 50%, #b8eaff 100%);
+      transition: background 1.4s ease, color 1.2s ease;
+    }
+
+    body.night {
+      color: #eef1fa;
+      background:
+        radial-gradient(ellipse at 76% 18%, rgba(89, 106, 159, 0.45), transparent 33%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+      --ink: #eef1fa;
+      --muted: #bdc5da;
+      --card: rgba(24, 32, 59, 0.82);
+      --field: rgba(255, 255, 255, 0.07);
+      --line: rgba(210, 220, 255, 0.25);
+    }
+
+    .sky {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 140px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      opacity: 0.85;
+      animation: cloud-drift 32s ease-in-out infinite alternate;
+      transition: opacity 1.4s ease;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      position: absolute;
+      bottom: 7px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .cloud::before {
+      left: 18px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .cloud::after {
+      right: 16px;
+      width: 58px;
+      height: 52px;
+    }
+
+    .cloud-one {
+      top: 26%;
+      left: 8%;
+    }
+
+    .cloud-two {
+      top: 61%;
+      right: 7%;
+      transform: scale(0.8);
+      animation-delay: -12s;
+    }
+
+    .night .cloud {
+      opacity: 0.18;
+    }
+
+    .celestial {
+      position: absolute;
+      top: 11%;
+      right: 15%;
+      width: clamp(72px, 10vw, 118px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f0f3ff;
+      box-shadow: 0 0 34px 8px rgba(196, 209, 255, 0.28);
+      background-image:
+        radial-gradient(circle at 31% 29%, rgba(162, 174, 207, 0.28) 0 7%, transparent 8%),
+        radial-gradient(circle at 68% 63%, rgba(162, 174, 207, 0.2) 0 11%, transparent 12%),
+        radial-gradient(circle at 54% 17%, rgba(162, 174, 207, 0.16) 0 4%, transparent 5%),
+        linear-gradient(145deg, #fff 0%, #e1e7fc 100%);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+      background-image:
+        radial-gradient(2px 2px at 13% 24%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 31% 12%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 54% 21%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 82% 36%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 72% 70%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 18% 62%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 91% 78%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 68% 47%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 8% 74%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 43% 17%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 83% 8%, #fff 50%, transparent 65%);
+    }
+
+    .night .stars {
+      opacity: 0.9;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+      opacity: 0;
+    }
+
+    .night .sparkle {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    .sparkle-one {
+      top: 24%;
+      left: 42%;
+    }
+
+    .sparkle-two {
+      top: 72%;
+      left: 78%;
+      animation-delay: 0.8s;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 94px;
+      height: 2px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), #fff);
+      box-shadow: 0 0 7px rgba(255, 255, 255, 0.7);
+      opacity: 0;
+      transform: rotate(32deg);
+    }
+
+    .shooting-star::after {
+      position: absolute;
+      top: -1px;
+      right: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 7px 2px rgba(255, 255, 255, 0.85);
+      content: "";
+    }
+
+    .night .shooting-star {
+      animation: shooting-star 4.5s linear infinite;
+      animation-delay: var(--shooting-delay, 0.1s);
+    }
+
+    .shooting-star-one {
+      top: 17%;
+      left: 13%;
+      --shooting-delay: 0.1s;
+    }
+
+    .shooting-star-two {
+      top: 54%;
+      left: 82%;
+      --shooting-delay: 1.7s;
+    }
+
+    .shooting-star-three {
+      top: 77%;
+      left: 9%;
+      --shooting-delay: 3.2s;
+    }
+
+    .horizon {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .landscape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      opacity: 0.9;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      height: 100vh;
+      height: 100svh;
+      place-items: center;
+      padding: 12px 0;
+      overflow: hidden;
+    }
+
+    main {
+      position: relative;
+      width: min(500px, calc(100% - 24px));
+      min-height: min(680px, calc(100svh - 24px));
+      max-height: calc(100vh - 24px);
+      max-height: calc(100svh - 24px);
+      padding: 44px clamp(24px, 7vw, 48px) 46px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.67);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: 0 24px 70px rgba(65, 53, 65, 0.2);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--field);
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .back-button:hover {
+      transform: translateX(-2px);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .night .back-button:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .back-button:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .night main {
+      border-color: rgba(212, 221, 255, 0.17);
+      box-shadow: 0 24px 70px rgba(4, 9, 28, 0.4);
+    }
+
+    .page-title {
+      margin: 4px 0 24px;
+      color: var(--ink);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      text-align: center;
+    }
+
+    form {
+      display: grid;
+      gap: 20px;
+      text-align: left;
+    }
+
+    .field,
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .field-players {
+      text-align: center;
+    }
+
+    .field-label,
+    legend {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    .counter {
+      display: flex;
+      width: 160px;
+      height: 46px;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--field);
+    }
+
+    .field-players .counter {
+      margin: 0 auto;
+    }
+
+    .counter-button {
+      width: 44px;
+      height: 100%;
+      border: 0;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: background 160ms ease;
+    }
+
+    .counter-button:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .counter-button:focus-visible,
+    .action:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    input[type="number"] {
+      width: 70px;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    .wolf-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .hunter-choice-options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hunter-count-field {
+      margin-top: 12px;
+    }
+
+    .hunter-count-field .wolf-options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wolf-option {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .wolf-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .wolf-option span {
+      display: grid;
+      min-height: 48px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--field);
+      color: var(--ink);
+      font-weight: 700;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .wolf-option input:checked + span {
+      border-color: rgba(113, 128, 150, 0.5);
+      background: rgba(255, 255, 255, 0.66);
+      box-shadow: inset 0 0 0 1px rgba(113, 128, 150, 0.12);
+    }
+
+    .night .wolf-option input:checked + span {
+      border-color: rgba(210, 220, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 38px 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      outline: 0;
+      color: var(--ink);
+      background: var(--field);
+      font: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    select option {
+      color: #263248;
+      background: #fff;
+    }
+
+    .action {
+      display: grid;
+      min-width: 150px;
+      min-height: 50px;
+      margin: 2px auto 0;
+      padding: 0 24px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--ink);
+      background: var(--field);
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .action:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .night .action:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    @keyframes cloud-drift {
+      to {
+        translate: 18px 0;
+      }
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.65);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(45deg);
+      }
+    }
+
+    @keyframes shooting-star {
+      0%, 67% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(32deg);
+      }
+      70% {
+        opacity: 0.9;
+      }
+      78%, 100% {
+        opacity: 0;
+        transform: translate(190px, 110px) rotate(32deg);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .celestial {
+        top: 6%;
+        right: 7%;
+      }
+
+      main {
+        padding-top: 23px;
+        padding-bottom: 25px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .page-wrap {
+        padding: 8px 0;
+      }
+
+      main {
+        min-height: 0;
+        max-height: calc(100vh - 16px);
+        max-height: calc(100svh - 16px);
+        padding: 16px clamp(18px, 5vw, 32px);
+      }
+
+      .page-title {
+        margin: 0 0 12px;
+        font-size: 1.2rem;
+      }
+
+      form {
+        gap: 8px;
+      }
+
+      .field-label,
+      legend {
+        margin-bottom: 5px;
+        font-size: 0.8rem;
+      }
+
+      .counter {
+        height: 40px;
+      }
+
+      .wolf-option span {
+        min-height: 40px;
+      }
+
+      .hunter-count-field {
+        margin-top: 7px;
+      }
+
+      select {
+        min-height: 40px;
+      }
+
+      .action {
+        min-height: 44px;
+        margin-top: 0;
+      }
+    }
+
+    @media (max-height: 600px) {
+      main {
+        min-height: min(430px, calc(100svh - 16px));
+        padding: 22px clamp(16px, 5vw, 28px);
+      }
+
+      .page-title {
+        margin-bottom: 14px;
+        font-size: 1.15rem;
+      }
+
+      form {
+        gap: 11px;
+      }
+
+      .field-label,
+      legend {
+        margin-bottom: 5px;
+        font-size: 0.78rem;
+      }
+
+      .counter {
+        height: 38px;
+      }
+
+      .wolf-option span,
+      select {
+        min-height: 38px;
+      }
+
+      .wolf-options {
+        gap: 8px;
+      }
+
+      .hunter-count-field {
+        margin-top: 7px;
+      }
+
+      .action {
+        min-height: 42px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      main {
+        min-height: 0;
+        padding: 10px clamp(16px, 5vw, 28px);
+      }
+
+      .page-title {
+        margin-bottom: 7px;
+        font-size: 1.05rem;
+      }
+
+      form {
+        gap: 5px;
+      }
+
+      .field-label,
+      legend {
+        margin-bottom: 3px;
+        font-size: 0.75rem;
+      }
+
+      .counter {
+        height: 34px;
+      }
+
+      .wolf-option span,
+      select {
+        min-height: 34px;
+      }
+
+      .hunter-count-field {
+        margin-top: 3px;
+      }
+
+      .action {
+        min-height: 38px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+
+      .cloud,
+      .night .sparkle,
+      .night .shooting-star {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="night">
+  <div class="sky" aria-hidden="true">
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="stars"></div>
+    <div class="sparkle sparkle-one"></div>
+    <div class="sparkle sparkle-two"></div>
+    <div class="shooting-star shooting-star-one"></div>
+    <div class="shooting-star shooting-star-two"></div>
+    <div class="shooting-star shooting-star-three"></div>
+    <div class="celestial"></div>
+    <div class="horizon">
+      <svg class="landscape" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 625Q500 465 1000 625V700H0Z" fill="#0d142d" opacity=".27"/>
+        <g fill="#090f25">
+          <path d="M130 589 158 528 144 528 169 484 154 484 181 433 208 484 193 484 218 528 204 528 232 568Z"/>
+          <path d="M238 567 259 522 247 522 267 487 255 487 278 447 301 487 289 487 309 522 297 522 318 556Z"/>
+          <path d="M750 565 777 524 762 524 787 480 773 480 800 430 827 480 813 480 838 524 823 524 850 584Z"/>
+          <path d="M176 565h18v13h-18zM270 550h16v11h-16zM792 562h16v12h-16z"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <main aria-labelledby="page-title">
+      <a class="back-button" href="inicio.html" aria-label="Volver a la pantalla inicial" title="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 id="page-title" class="page-title">Configura tu partida</h1>
+
+      <form id="room-form">
+        <div class="field field-players">
+          <label class="field-label" for="players">Número de integrantes</label>
+          <div class="counter">
+            <button class="counter-button" type="button" id="decrease-players" aria-label="Disminuir integrantes">−</button>
+            <input id="players" name="integrantes" type="number" min="5" max="20" value="5" inputmode="numeric" required>
+            <button class="counter-button" type="button" id="increase-players" aria-label="Aumentar integrantes">+</button>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>¿Cuántos lobos van a ser?</legend>
+          <div class="wolf-options">
+            <label class="wolf-option">
+              <input type="radio" name="lobos" value="1" checked>
+              <span>1</span>
+            </label>
+            <label class="wolf-option">
+              <input type="radio" name="lobos" value="2">
+              <span>2</span>
+            </label>
+            <label class="wolf-option">
+              <input type="radio" name="lobos" value="3">
+              <span>3</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="debate">Duración del debate</label>
+          <select id="debate" name="debate" required>
+            <option value="1">1 minuto</option>
+            <option value="3">3 minutos</option>
+            <option value="5">5 minutos</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="vote">Duración de la votación</label>
+          <select id="vote" name="voto" required>
+            <option value="1">1 minuto</option>
+            <option value="3">3 minutos</option>
+            <option value="5">5 minutos</option>
+          </select>
+        </div>
+
+        <fieldset id="hunter-question">
+          <legend>¿Agregamos un cazador?</legend>
+          <div class="wolf-options hunter-choice-options">
+            <label class="wolf-option">
+              <input type="radio" name="cazador" value="si" aria-controls="hunter-count-field">
+              <span>Sí</span>
+            </label>
+            <label class="wolf-option">
+              <input type="radio" name="cazador" value="no" checked aria-controls="hunter-count-field">
+              <span>No</span>
+            </label>
+          </div>
+          <fieldset id="hunter-count-field" class="hunter-count-field" hidden>
+            <legend>Cantidad de cazadores</legend>
+            <div class="wolf-options">
+              <label class="wolf-option">
+                <input type="radio" name="cazadores" value="1" checked disabled>
+                <span>1</span>
+              </label>
+              <label class="wolf-option">
+                <input type="radio" name="cazadores" value="2" disabled>
+                <span>2</span>
+              </label>
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <button class="action" type="submit">Vamos</button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const participants = document.getElementById("players");
+    const roomForm = document.getElementById("room-form");
+    const hunterQuestion = document.getElementById("hunter-question");
+    const hunterCountField = document.getElementById("hunter-count-field");
+
+    function updateHunterOptions() {
+      const canAddHunter = Number(participants.value) >= 6;
+      hunterQuestion.hidden = !canAddHunter;
+      const hunterChoices = roomForm.querySelectorAll('input[name="cazador"]');
+      hunterChoices.forEach((input) => {
+        input.disabled = !canAddHunter;
+      });
+      if (!canAddHunter) {
+        roomForm.querySelector('input[name="cazador"][value="no"]').checked = true;
+      }
+      const enabled = canAddHunter &&
+        roomForm.querySelector('input[name="cazador"]:checked').value === "si";
+      hunterCountField.hidden = !enabled;
+      hunterCountField.querySelectorAll('input[name="cazadores"]').forEach((input) => {
+        input.disabled = !enabled;
+        input.required = enabled;
+      });
+    }
+
+    roomForm.querySelectorAll('input[name="cazador"]').forEach((input) => {
+      input.addEventListener("change", updateHunterOptions);
+    });
+    updateHunterOptions();
+
+    function setParticipantCount(value) {
+      const count = Number(value);
+      participants.value = Number.isFinite(count)
+        ? Math.min(20, Math.max(5, Math.round(count)))
+        : 5;
+      updateHunterOptions();
+    }
+
+    document.getElementById("decrease-players").addEventListener("click", () => {
+      setParticipantCount(Number(participants.value || 1) - 1);
+    });
+
+    document.getElementById("increase-players").addEventListener("click", () => {
+      setParticipantCount(Number(participants.value || 1) + 1);
+    });
+
+    participants.addEventListener("change", () => {
+      setParticipantCount(participants.value);
+    });
+
+    roomForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const settings = Object.fromEntries(new FormData(roomForm).entries());
+      const hunterEnabled = settings.cazador === "si";
+      sessionStorage.setItem("nightOfHowlsPendingRoom", JSON.stringify({
+        maxPlayers: Number(settings.integrantes),
+        wolves: Number(settings.lobos),
+        debateMinutes: Number(settings.debate),
+        voteMinutes: Number(settings.voto),
+        hunterEnabled,
+        hunters: hunterEnabled ? Number(settings.cazadores) : 0
+      }));
+      window.location.href = "avatares.html?origen=crear";
+    });
+
+  </script>
+</body>
+</html>

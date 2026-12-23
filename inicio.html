@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b2546">
+  <title>Juego Lobo | Inicio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+      --ink: #263248;
+      --muted: #718096;
+      --accent: #c75e55;
+      --accent-dark: #a94643;
+      --card: rgba(255, 255, 255, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      height: 100vh;
+      height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 18% 82%, rgba(255, 255, 255, 0.56), transparent 34%),
+        linear-gradient(145deg, #65bdf4 0%, #8bd3f8 50%, #b8eaff 100%);
+      transition: background 1.4s ease, color 1.2s ease;
+    }
+
+    body.night {
+      color: #eef1fa;
+      background:
+        radial-gradient(ellipse at 76% 18%, rgba(89, 106, 159, 0.45), transparent 33%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      width: clamp(100px, 14vw, 164px);
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      filter: drop-shadow(0 6px 9px rgba(255, 255, 255, 0.15));
+      opacity: 0.85;
+      animation: cloud-drift 32s ease-in-out infinite alternate;
+      transition: opacity 1.4s ease;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .cloud::before {
+      left: 18px;
+      width: 48px;
+      height: 48px;
+    }
+
+    .cloud::after {
+      right: 19px;
+      width: 66px;
+      height: 58px;
+    }
+
+    .cloud-one {
+      top: 28%;
+      left: 9%;
+    }
+
+    .cloud-two {
+      top: 57%;
+      right: 8%;
+      transform: scale(0.78);
+      animation-delay: -12s;
+    }
+
+    .night .cloud {
+      opacity: 0.18;
+    }
+
+    .celestial {
+      position: absolute;
+      top: 11%;
+      right: 15%;
+      width: clamp(72px, 10vw, 118px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f0f3ff;
+      box-shadow: 0 0 34px 8px rgba(196, 209, 255, 0.28);
+      background-image:
+        radial-gradient(circle at 31% 29%, rgba(162, 174, 207, 0.28) 0 7%, transparent 8%),
+        radial-gradient(circle at 68% 63%, rgba(162, 174, 207, 0.2) 0 11%, transparent 12%),
+        radial-gradient(circle at 54% 17%, rgba(162, 174, 207, 0.16) 0 4%, transparent 5%),
+        linear-gradient(145deg, #fff 0%, #e1e7fc 100%);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+      background-image:
+        radial-gradient(2px 2px at 13% 24%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 31% 12%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 54% 21%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 82% 36%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 72% 70%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 18% 62%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 91% 78%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 7% 43%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 24% 83%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 39% 29%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 46% 73%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 61% 9%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 68% 47%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 77% 17%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 86% 60%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 95% 27%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 11% 91%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 34% 55%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 57% 88%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 3% 15%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 8% 74%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 21% 33%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 28% 6%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 43% 17%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 51% 42%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 63% 63%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 74% 89%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 83% 8%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 89% 48%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 97% 93%, #fff 50%, transparent 65%);
+    }
+
+    .night .stars {
+      opacity: 0.9;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      background: #fff;
+      clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+      opacity: 0;
+    }
+
+    .night .sparkle {
+      animation: sparkle-twinkle 2.8s ease-in-out infinite;
+      animation-delay: var(--twinkle-delay, 0s);
+    }
+
+    .sparkle-one {
+      top: 19%;
+      left: 43%;
+    }
+
+    .sparkle-two {
+      
+      top: 41%;
+      left: 77%;
+      width: 7px;
+      height: 7px;
+      --twinkle-delay: 0.8s;
+    }
+
+    .sparkle-three {
+      top: 68%;
+      left: 28%;
+      width: 6px;
+      height: 6px;
+      --twinkle-delay: 1.6s;
+    }
+
+    .sparkle-four {
+      top: 79%;
+      left: 88%;
+      width: 8px;
+      height: 8px;
+      --twinkle-delay: 2.2s;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 94px;
+      height: 2px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), #fff);
+      box-shadow: 0 0 7px rgba(255, 255, 255, 0.7);
+      opacity: 0;
+      transform: rotate(32deg);
+    }
+
+    .shooting-star::after {
+      position: absolute;
+      top: -1px;
+      right: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 7px 2px rgba(255, 255, 255, 0.85);
+      content: "";
+    }
+
+    .night .shooting-star {
+      animation: shooting-star 4.5s linear infinite;
+      animation-delay: var(--shooting-delay, 0.3s);
+    }
+
+    .shooting-star-one {
+      top: 18%;
+      left: 14%;
+      --shooting-delay: 0.1s;
+    }
+
+    .shooting-star-two {
+      top: 56%;
+      left: 76%;
+      --shooting-delay: 1.2s;
+    }
+
+    .shooting-star-three {
+      top: 33%;
+      left: 48%;
+      --shooting-delay: 2.4s;
+    }
+
+    .shooting-star-four {
+      top: 77%;
+      left: 25%;
+      --shooting-delay: 3.6s;
+    }
+
+    @keyframes cloud-drift {
+      to {
+        translate: 18px 0;
+      }
+    }
+
+    @keyframes sparkle-twinkle {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.65);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(45deg);
+      }
+    }
+
+    @keyframes shooting-star {
+      0%, 67% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(32deg);
+      }
+      70% {
+        opacity: 0.9;
+      }
+      78%, 100% {
+        opacity: 0;
+        transform: translate(190px, 110px) rotate(32deg);
+      }
+    }
+
+    .horizon {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .landscape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(540px, calc(100% - 28px));
+      padding: 42px clamp(28px, 7vw, 52px) 38px;
+      border: 1px solid rgba(255, 255, 255, 0.67);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: 0 24px 70px rgba(65, 53, 65, 0.2);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+    }
+
+    .night main {
+      --ink: #eef1fa;
+      --muted: #bdc5da;
+      --card: rgba(24, 32, 59, 0.78);
+      border-color: rgba(212, 221, 255, 0.17);
+      box-shadow: 0 24px 70px rgba(4, 9, 28, 0.4);
+    }
+
+    .logo-space {
+      width: min(220px, 62vw);
+      aspect-ratio: 1;
+      margin: -10px auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .night .logo-space {
+      margin-bottom: 4px;
+    }
+
+    .logo-space img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(4, 9, 28, 0.28));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin: 9px 0 28px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      transition: color 1.2s ease;
+    }
+
+    .actions {
+      display: grid;
+      gap: 13px;
+    }
+
+    .action {
+      display: grid;
+      place-items: center;
+      min-height: 54px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .action:hover {
+      transform: translateY(-2px);
+    }
+
+    .action:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 4px;
+    }
+
+    .action-primary,
+    .action-secondary {
+      color: var(--ink);
+      border-color: rgba(113, 128, 150, 0.28);
+      background: rgba(255, 255, 255, 0.37);
+    }
+
+    .night .action-primary,
+    .night .action-secondary {
+      border-color: rgba(210, 220, 255, 0.25);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .action-primary:hover,
+    .action-secondary:hover {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .night .action-primary:hover,
+    .night .action-secondary:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 32px 25px 28px;
+      }
+
+      .celestial {
+        top: 7%;
+        right: 8%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .cloud,
+      .night .sparkle,
+      .night .shooting-star {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="night">
+  <div class="sky" aria-hidden="true">
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="stars"></div>
+    <div class="sparkle sparkle-one"></div>
+    <div class="sparkle sparkle-two"></div>
+    <div class="sparkle sparkle-three"></div>
+    <div class="sparkle sparkle-four"></div>
+    <div class="shooting-star shooting-star-one"></div>
+    <div class="shooting-star shooting-star-two"></div>
+    <div class="shooting-star shooting-star-three"></div>
+    <div class="shooting-star shooting-star-four"></div>
+    <div class="celestial"></div>
+    <div class="horizon">
+      <svg class="landscape" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 625Q500 465 1000 625V700H0Z" fill="#0d142d" opacity=".27"/>
+        <g fill="#090f25">
+          <path d="M130 589 158 528 144 528 169 484 154 484 181 433 208 484 193 484 218 528 204 528 232 568Z"/>
+          <path d="M238 567 259 522 247 522 267 487 255 487 278 447 301 487 289 487 309 522 297 522 318 556Z"/>
+          <path d="M750 565 777 524 762 524 787 480 773 480 800 430 827 480 813 480 838 524 823 524 850 584Z"/>
+          <path d="M176 565h18v13h-18zM270 550h16v11h-16zM792 562h16v12h-16z"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <main aria-labelledby="page-title">
+    <div class="logo-space" aria-label="Espacio para el logo">
+      <img src="PNG/Logo-NIGHT OF HOWLS.png" alt="Logo de Night of Howls">
+    </div>
+    <div class="actions">
+      <a class="action action-primary" href="crears.html">Crear sala</a>
+      <a class="action action-secondary" href="entrar.html">Entrar a sala</a>
+    </div>
+  </main>
+
+</body>
+</html>

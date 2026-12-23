@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#151d3a">
+  <title>Juego Lobo | Día</title>
+  <style>
+    @keyframes waiting-dots {
+      0%, 24% { width: 0; }
+      25%, 49% { width: 1ch; }
+      50%, 74% { width: 2ch; }
+      75%, 100% { width: 3ch; }
+    }
+    @keyframes waiting-dots {
+      0%, 24% { width: 0; }
+      25%, 49% { width: 1ch; }
+      50%, 74% { width: 2ch; }
+      75%, 100% { width: 3ch; }
+    }
+
+    @keyframes celebration-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    @keyframes confetti-fall {
+      from { background-position: 0 -120px, 28px -50px, 70px -160px; }
+      to { background-position: 0 180px, 28px 250px, 70px 140px; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      color: #eef1fa;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(116, 101, 174, 0.4), transparent 42%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+    }
+
+    body.wolves-victory {
+      background:
+        radial-gradient(circle at 78% 14%, rgba(255, 219, 207, 0.96) 0 44px, rgba(246, 75, 77, 0.42) 45px 85px, transparent 145px),
+        radial-gradient(ellipse at 50% 20%, rgba(159, 35, 57, 0.5), transparent 48%),
+        linear-gradient(145deg, #160d1c 0%, #40101f 48%, #781d2a 100%);
+    }
+
+    body.wolves-victory::after {
+      position: fixed;
+      z-index: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 42vh;
+      background: linear-gradient(180deg, #1a0d1b, #090b14);
+      clip-path: polygon(0 40%, 7% 8%, 13% 40%, 20% 0, 28% 42%, 36% 10%, 44% 45%, 52% 4%, 61% 43%, 70% 9%, 78% 44%, 88% 0, 95% 42%, 100% 12%, 100% 100%, 0 100%);
+      content: "";
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(900px, 100%);
+      max-height: calc(100svh - 40px);
+      padding: clamp(20px, 4vw, 36px);
+      overflow-y: auto;
+      border: 1px solid rgba(212, 221, 255, 0.2);
+      border-radius: 26px;
+      background: rgba(24, 32, 59, 0.82);
+      box-shadow: 0 24px 70px rgba(4, 9, 28, 0.45);
+      text-align: center;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    body.game-over main {
+      height: calc(100svh - 40px);
+      max-height: calc(100svh - 40px);
+      padding: clamp(10px, 2vh, 18px);
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #f3e5c4;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    p {
+      color: #bdc5da;
+      line-height: 1.5;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .target-card {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid rgba(210, 220, 255, 0.24);
+      border-radius: 16px;
+      color: #eef1fa;
+      background: rgba(255, 255, 255, 0.06);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .target-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .target-card.selected {
+      border-color: #a9c3f3;
+      background: rgba(130, 159, 212, 0.2);
+    }
+
+    .target-card:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+
+    .target-card img {
+      width: 70px;
+      height: 70px;
+      display: block;
+      margin: 0 auto 7px;
+      border: 2px solid rgba(213, 227, 255, 0.5);
+      border-radius: 50%;
+      background: rgba(14, 21, 44, 0.88);
+      object-fit: contain;
+    }
+
+    .target-card span {
+      display: block;
+      overflow: hidden;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .action {
+      min-width: 180px;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 1px solid rgba(214, 230, 255, 0.6);
+      border-radius: 15px;
+      color: #1b2546;
+      background: linear-gradient(135deg, #c9dcff, #8ba8df);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action:hover:not(:disabled) {
+      background: linear-gradient(135deg, #dce9ff, #a7bdf0);
+    }
+
+    .action:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .waiting-dots {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      margin-left: 2px;
+      white-space: nowrap;
+      animation: waiting-dots 1.2s steps(1, end) infinite;
+    }
+
+    .countdown {
+      margin: 18px 0;
+      color: #f3e5c4;
+      font-size: clamp(1.8rem, 7vw, 3rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    #game-result {
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+      padding: 14px;
+      border: 1px solid rgba(212, 221, 255, 0.28);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    #game-result h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 4px;
+      color: #f3e5c4;
+      font-size: clamp(1.45rem, 4vw, 2.25rem);
+    }
+
+    #game-result p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    #game-result.town-celebration::before {
+      position: absolute;
+      inset: -120px 0 0;
+      background-image:
+        radial-gradient(circle, #f4d988 0 3px, transparent 4px),
+        radial-gradient(circle, #a8d8ff 0 3px, transparent 4px),
+        radial-gradient(circle, #f1a9c2 0 3px, transparent 4px);
+      background-position: 0 -120px, 28px -50px, 70px -160px;
+      background-size: 95px 120px, 130px 140px, 170px 125px;
+      content: "";
+      opacity: 0.65;
+      pointer-events: none;
+      animation: confetti-fall 1.5s linear infinite;
+    }
+
+    #game-result.town-celebration h2 {
+      animation: celebration-pulse 1.2s ease-in-out infinite;
+      text-shadow: 0 0 24px rgba(255, 238, 193, 0.55);
+    }
+
+    #game-result.wolf-celebration {
+      border-color: rgba(255, 141, 151, 0.35);
+      background: rgba(38, 12, 25, 0.62);
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .winner-roles {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+      gap: 8px 5px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .winner-role {
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 0;
+    }
+
+    .winner-role img {
+      width: clamp(36px, 5.5vw, 58px);
+      height: clamp(36px, 5.5vw, 58px);
+      border: 2px solid rgba(255, 207, 196, 0.55);
+      border-radius: 50%;
+      object-fit: contain;
+    }
+
+    .winner-role-name {
+      max-width: 100%;
+      overflow: hidden;
+      font-size: clamp(0.62rem, 1.25vw, 0.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .winner-role-title {
+      color: #f2b9ae;
+      font-size: clamp(0.55rem, 1.05vw, 0.7rem);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .winner-roles.town-roles {
+      background: rgba(169, 206, 255, 0.11);
+    }
+
+    .winner-roles.town-roles .winner-role img {
+      border-color: rgba(207, 226, 255, 0.72);
+    }
+
+    .winner-roles.town-roles .winner-role-title {
+      color: #d4e2ff;
+    }
+
+    .vote-reveal {
+      width: min(440px, 100%);
+      margin: 12px auto;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(212, 221, 255, 0.3);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      text-align: left;
+    }
+
+    .vote-reveal.is-wolf {
+      border-color: rgba(255, 135, 149, 0.65);
+      background: rgba(116, 31, 52, 0.35);
+    }
+
+    .vote-reveal.is-not-wolf {
+      border-color: rgba(151, 220, 194, 0.5);
+    }
+
+    .vote-reveal-avatar {
+      width: 62px;
+      height: 62px;
+      border: 2px solid rgba(212, 221, 255, 0.58);
+      border-radius: 50%;
+      object-fit: contain;
+    }
+
+    .vote-reveal.is-wolf .vote-reveal-avatar {
+      border-color: rgba(255, 135, 149, 0.8);
+    }
+
+    .vote-reveal-copy {
+      min-width: 0;
+    }
+
+    .vote-reveal-label,
+    .vote-reveal-result,
+    .vote-reveal-empty {
+      margin: 0;
+    }
+
+    .vote-reveal-label {
+      color: #bdc5da;
+      font-size: 0.8rem;
+    }
+
+    .vote-reveal-name {
+      margin: 2px 0;
+      overflow-wrap: anywhere;
+      color: #f3e5c4;
+      font-size: 1.08rem;
+    }
+
+    .vote-reveal-result {
+      color: #dce5fa;
+      font-weight: 700;
+    }
+
+    .vote-reveal.is-wolf .vote-reveal-result {
+      color: #ffc0c7;
+    }
+
+    .vote-reveal.is-not-wolf .vote-reveal-result {
+      color: #a8e5c4;
+    }
+
+    .vote-reveal-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+
+    .hunter-reveal {
+      width: min(460px, 100%);
+      margin: 5px auto;
+      display: grid;
+      grid-template-columns: minmax(92px, 0.8fr) minmax(0, 1.4fr);
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hunter-card-frame {
+      position: relative;
+      width: min(145px, 100%);
+      justify-self: center;
+    }
+
+    .hunter-details {
+      display: grid;
+      gap: 7px;
+    }
+
+    .hunter-identity {
+      position: absolute;
+      z-index: 1;
+      top: -10px;
+      right: -24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 3px 8px 3px 3px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 999px;
+      background: rgba(19, 28, 52, 0.94);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .hunter-identity span {
+      max-width: 7rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hunter-identity img {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      object-fit: contain;
+    }
+
+    .hunter-card {
+      width: 100%;
+      max-height: 184px;
+      display: block;
+      object-fit: contain;
+      border-radius: 9px;
+    }
+
+    .hunter-reveal h2,
+    .hunter-reveal p {
+      margin: 0;
+    }
+
+    .hunter-reveal h2 {
+      color: #f6d1a7;
+      font-size: 1.1rem;
+    }
+
+    .hunter-reveal p {
+      color: #e7eaf2;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .waiting-dots {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      margin-left: 2px;
+      white-space: nowrap;
+      animation: waiting-dots 1.2s steps(1, end) infinite;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      main {
+        max-height: calc(100svh - 20px);
+        padding: 20px 14px;
+      }
+
+      .target-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .target-card img {
+        width: 58px;
+        height: 58px;
+      }
+
+      .vote-reveal {
+        margin: 8px auto;
+        padding: 9px 10px;
+        gap: 8px;
+      }
+
+      .vote-reveal-avatar {
+        width: 48px;
+        height: 48px;
+      }
+
+      body.game-over main {
+        padding: 10px;
+      }
+
+      body.game-over #page-title {
+        margin-bottom: 3px;
+        font-size: 1.15rem;
+      }
+
+      body.game-over #game-result {
+        margin-top: 4px;
+        padding: 10px;
+      }
+
+      body.game-over .winner-roles {
+        grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+        gap: 6px 3px;
+        margin-top: 7px;
+        padding: 8px;
+      }
+
+      body.game-over .winner-role img {
+        width: 36px;
+        height: 36px;
+      }
+
+      .hunter-reveal {
+        grid-template-columns: minmax(74px, 0.7fr) minmax(0, 1.3fr);
+        gap: 10px;
+      }
+
+      .hunter-card-frame {
+        width: min(112px, 100%);
+      }
+
+      .hunter-identity {
+        top: -8px;
+        right: -20px;
+        gap: 4px;
+        padding: 2px 6px 2px 2px;
+        font-size: 0.68rem;
+      }
+
+      .hunter-identity img {
+        width: 26px;
+        height: 26px;
+      }
+
+      .hunter-identity span {
+        max-width: 5.5rem;
+      }
+
+      .hunter-details {
+        gap: 4px;
+      }
+
+      .hunter-reveal h2 {
+        font-size: 0.95rem;
+      }
+
+      .hunter-reveal p {
+        font-size: 0.78rem;
+        line-height: 1.25;
+      }
+    }
+
+    @media (max-height: 650px) {
+      body.game-over {
+        padding: 8px;
+      }
+
+      body.game-over main {
+        height: calc(100svh - 16px);
+        max-height: calc(100svh - 16px);
+      }
+
+      body.game-over #game-result {
+        padding: 10px;
+      }
+
+      body.game-over .winner-roles {
+        gap: 5px 3px;
+        margin-top: 6px;
+        padding: 8px;
+      }
+
+      body.game-over .winner-role img {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="page-title">Votación</h1>
+    <p id="status-message" role="status" aria-live="polite"></p>
+    <p id="countdown-label" hidden></p>
+    <p id="countdown" class="countdown" role="timer" aria-live="off" hidden></p>
+    <div id="target-grid" class="target-grid" hidden></div>
+    <button id="submit-vote" class="action" type="button" disabled hidden>Confirmar voto</button>
+    <section id="vote-result" hidden></section>
+    <section id="waiting-next-night" hidden>
+      <p id="ready-status"></p>
+      <div id="vote-reveal" class="vote-reveal" aria-live="polite" hidden></div>
+      <div id="hunter-results"></div>
+      <button id="ready-button" class="action" type="button">Listo</button>
+    </section>
+    <section id="game-result" hidden>
+      <h2 id="winner-title"></h2>
+      <p id="winner-message"></p>
+      <div id="winner-roles" class="winner-roles" hidden></div>
+    </section>
+    <p id="error-message" role="alert" hidden></p>
+  </main>
+
+  <script src="partida.js"></script>
+  <script>
+    const code = new URLSearchParams(window.location.search).get("codigo");
+    const playerId = sessionStorage.getItem("nightOfHowlsPlayerId");
+    const observerStorageKey = `nightOfHowlsObserving:${code}`;
+    const pageTitle = document.getElementById("page-title");
+    const statusMessage = document.getElementById("status-message");
+    const countdownLabel = document.getElementById("countdown-label");
+    const countdown = document.getElementById("countdown");
+    const targetGrid = document.getElementById("target-grid");
+    const submitVote = document.getElementById("submit-vote");
+    const voteResult = document.getElementById("vote-result");
+    const waitingNextNight = document.getElementById("waiting-next-night");
+    const readyStatus = document.getElementById("ready-status");
+    const voteReveal = document.getElementById("vote-reveal");
+    const hunterResults = document.getElementById("hunter-results");
+    const readyButton = document.getElementById("ready-button");
+    const gameResult = document.getElementById("game-result");
+    const winnerTitle = document.getElementById("winner-title");
+    const winnerMessage = document.getElementById("winner-message");
+    const winnerRoles = document.getElementById("winner-roles");
+    const errorMessage = document.getElementById("error-message");
+    let selectedTargetId = null;
+    let selectedPhase = null;
+    let redirecting = false;
+    let replayTimer = null;
+
+    function routeToPhase(phase) {
+      const room = NightGame.readRoom(code);
+      const currentPlayer = room && NightGame.getPlayer(room, playerId);
+      const isEliminatedObserver = currentPlayer && currentPlayer.alive === false &&
+        sessionStorage.getItem(observerStorageKey) === "true";
+      if (isEliminatedObserver && [
+        "night-intro", "night-wolves", "night-doctor", "night-seer",
+        "night-witch", "hunter", "dawn-intro", "dawn-summary",
+        "discussion", "vote-intro"
+      ].includes(phase)) {
+        window.location.href = `animaini.html?codigo=${encodeURIComponent(code)}`;
+        return;
+      }
+      if (["night-intro", "dawn-intro", "dawn-summary", "discussion", "vote-intro"].includes(phase)) {
+        window.location.href = `animaini.html?codigo=${encodeURIComponent(code)}`;
+      } else if (["night-wolves", "night-doctor", "night-seer", "night-witch", "hunter"].includes(phase)) {
+        window.location.href = `turnos.html?codigo=${encodeURIComponent(code)}`;
+      } else if (phase === "lobby") {
+        window.location.href = `sala.html?codigo=${encodeURIComponent(code)}`;
+      }
+    }
+
+    function randomChoice(players) {
+      return players[Math.floor(Math.random() * players.length)] || null;
+    }
+
+    function formatTime(deadline) {
+      const totalSeconds = Math.ceil(Math.max(0, deadline - Date.now()) / 1000);
+      return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
+    }
+
+    function showWaitingStatus(text) {
+      const dots = document.createElement("span");
+      dots.className = "waiting-dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.textContent = "...";
+      readyStatus.replaceChildren(text, dots);
+      readyStatus.hidden = false;
+    }
+
+    function appendHunterReveal(container, player) {
+      const reveal = document.createElement("article");
+      reveal.className = "hunter-reveal";
+      const identity = document.createElement("div");
+      identity.className = "hunter-identity";
+      const avatar = document.createElement("img");
+      avatar.src = `PNG/Avatares/${player.avatar}.png`;
+      avatar.alt = "";
+      const name = document.createElement("span");
+      name.textContent = player.name;
+      identity.append(avatar, name);
+      const cardFrame = document.createElement("div");
+      cardFrame.className = "hunter-card-frame";
+      const card = document.createElement("img");
+      card.className = "hunter-card";
+      card.src = "PNG/Roles/Cazador.jpeg";
+      card.alt = "Carta del Cazador";
+      cardFrame.append(card, identity);
+      const title = document.createElement("h2");
+      title.textContent = "¡Era el Cazador!";
+      const description = document.createElement("p");
+      description.textContent = "Antes de irse, tiene un último disparo: elegirá a un jugador para eliminarlo con él.";
+      const details = document.createElement("div");
+      details.className = "hunter-details";
+      details.append(title, description);
+      reveal.append(cardFrame, details);
+      container.append(reveal);
+    }
+
+    function renderVoteReveal(room) {
+      voteReveal.replaceChildren();
+      voteReveal.classList.remove("is-wolf", "is-not-wolf");
+      const hasResult = room.hasDayVoteResult === true ||
+        (room.phase === "waiting-next-night" && room.dayEliminatedId !== undefined);
+      if (!hasResult) {
+        voteReveal.hidden = true;
+        return;
+      }
+
+      const playerId = room.hasDayVoteResult === true
+        ? room.lastDayEliminatedId
+        : room.dayEliminatedId;
+      if (!playerId) {
+        const message = document.createElement("p");
+        message.className = "vote-reveal-empty";
+        message.textContent = "No hubo expulsión por votación.";
+        voteReveal.append(message);
+        voteReveal.hidden = false;
+        return;
+      }
+
+      const player = NightGame.getPlayer(room, playerId);
+      if (!player) {
+        errorMessage.textContent = "No encontramos a la persona expulsada por votación.";
+        errorMessage.hidden = false;
+        voteReveal.hidden = true;
+        return;
+      }
+
+      const isWolf = player.role === "Lobo";
+      voteReveal.classList.toggle("is-wolf", isWolf);
+      voteReveal.classList.toggle("is-not-wolf", !isWolf);
+      const avatar = document.createElement("img");
+      avatar.className = "vote-reveal-avatar";
+      avatar.src = `PNG/Avatares/${player.avatar}.png`;
+      avatar.alt = "";
+      const copy = document.createElement("div");
+      copy.className = "vote-reveal-copy";
+      const label = document.createElement("p");
+      label.className = "vote-reveal-label";
+      label.textContent = "Persona expulsada";
+      const name = document.createElement("h2");
+      name.className = "vote-reveal-name";
+      name.textContent = player.name;
+      const result = document.createElement("p");
+      result.className = "vote-reveal-result";
+      result.textContent = isWolf ? "Sí era un lobo." : "No era un lobo.";
+      copy.append(label, name, result);
+      voteReveal.append(avatar, copy);
+      voteReveal.hidden = false;
+    }
+
+    function renderTargetGrid(room, currentPlayer) {
+      const candidates = NightGame.alivePlayers(room).filter((player) => player.id !== currentPlayer.id);
+      targetGrid.replaceChildren();
+      room.players.forEach((target) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "target-card";
+        button.classList.toggle("selected", selectedTargetId === target.id);
+        button.setAttribute("aria-pressed", selectedTargetId === target.id ? "true" : "false");
+        button.disabled = !candidates.some((candidate) => candidate.id === target.id);
+        const image = document.createElement("img");
+        image.src = `PNG/Avatares/${target.avatar}.png`;
+        image.alt = "";
+        const name = document.createElement("span");
+        name.textContent = target.name;
+        button.append(image, name);
+        button.addEventListener("click", () => {
+          selectedTargetId = target.id;
+          renderTargetGrid(room, currentPlayer);
+          submitVote.disabled = false;
+        });
+        targetGrid.append(button);
+      });
+      targetGrid.hidden = false;
+      submitVote.hidden = false;
+      submitVote.disabled = !selectedTargetId ||
+        !candidates.some((candidate) => candidate.id === selectedTargetId);
+    }
+
+    function runBotActions() {
+      let changed = false;
+      NightGame.updateRoom(code, (room) => {
+        if (room.phase === "voting") {
+          const eligible = NightGame.alivePlayers(room);
+          const candidatesFor = (player) => eligible.filter((target) => target.id !== player.id);
+          eligible.filter((player) => player.bot && !room.dayVotes[player.id]).forEach((bot) => {
+            const target = randomChoice(candidatesFor(bot));
+            if (target) {
+              room.dayVotes[bot.id] = target.id;
+              changed = true;
+            }
+          });
+          if (eligible.every((player) => player.bot || room.dayVotes[player.id])) {
+            NightGame.resolveDayVotes(room);
+            changed = true;
+          }
+        } else if (room.phase === "waiting-next-night") {
+          const currentPlayer = NightGame.getPlayer(room, playerId);
+          const livingHumans = NightGame.alivePlayers(room).some((player) => !player.bot);
+          const canAdvance = (currentPlayer && NightGame.isAlive(currentPlayer)) || !livingHumans;
+          if (canAdvance && NightGame.allLivingReady(room)) {
+            NightGame.beginNight(room, false);
+            changed = true;
+          }
+        }
+        return changed;
+      });
+      return changed;
+    }
+
+    function advanceExpiredPhase() {
+      let changed = false;
+      NightGame.updateRoom(code, (room) => {
+        const now = Date.now();
+        if (room.phase === "voting" && now >= Number(room.voteEndsAt || Infinity)) {
+          NightGame.resolveDayVotes(room);
+          changed = true;
+        } else if (room.phase === "vote-result" && now >= Number(room.phaseEndsAt || Infinity)) {
+          NightGame.finishVoteResult(room);
+          changed = true;
+        }
+        return changed;
+      });
+      return changed;
+    }
+
+    function renderResult(room) {
+      voteResult.replaceChildren();
+      const eliminated = room.dayEliminatedId && NightGame.getPlayer(room, room.dayEliminatedId);
+      const text = document.createElement("p");
+      text.textContent = eliminated
+        ? `La persona eliminada por votación es ${eliminated.name}.`
+        : "Hubo empate o no hubo votos suficientes. Nadie sale de la partida.";
+      voteResult.append(text);
+      if (eliminated && eliminated.role === "Cazador") {
+        appendHunterReveal(voteResult, eliminated);
+      }
+      voteResult.hidden = false;
+    }
+
+    function renderHunterResults(room) {
+      hunterResults.replaceChildren();
+      (room.nightActions && room.nightActions.hunterEliminations || []).forEach((playerId) => {
+        const eliminated = NightGame.getPlayer(room, playerId);
+        if (!eliminated) return;
+        if (eliminated.role === "Cazador") {
+          appendHunterReveal(hunterResults, eliminated);
+        }
+      });
+    }
+
+    function renderWinnerRoles(room) {
+      winnerRoles.replaceChildren();
+      room.players.forEach((player) => {
+        const card = document.createElement("article");
+        card.className = "winner-role";
+        const avatar = document.createElement("img");
+        avatar.src = `PNG/Avatares/${player.avatar}.png`;
+        avatar.alt = "";
+        const name = document.createElement("span");
+        name.className = "winner-role-name";
+        name.textContent = player.name;
+        const role = document.createElement("span");
+        role.className = "winner-role-title";
+        role.textContent = player.role || "Sin rol";
+        card.append(avatar, name, role);
+        winnerRoles.append(card);
+      });
+      winnerRoles.hidden = false;
+    }
+
+    function scheduleReplay(room) {
+      const wolvesWon = room.winner === "Lobos";
+      document.body.classList.add("game-over");
+      document.body.classList.toggle("wolves-victory", wolvesWon);
+      gameResult.classList.toggle("wolf-celebration", wolvesWon);
+      gameResult.classList.toggle("town-celebration", !wolvesWon);
+      pageTitle.textContent = "Fin de la partida";
+      gameResult.hidden = false;
+      statusMessage.hidden = true;
+      winnerTitle.textContent = wolvesWon ? "¡Ganan los lobos!" : "¡Gana el pueblo!";
+      winnerMessage.textContent = wolvesWon
+        ? "Estos eran los roles de la partida."
+        : "¡El pueblo está a salvo! Estos eran los roles de la partida.";
+      winnerRoles.classList.toggle("town-roles", !wolvesWon);
+      winnerRoles.hidden = false;
+      renderWinnerRoles(room);
+
+      if (replayTimer === null) {
+        replayTimer = window.setTimeout(() => {
+          NightGame.updateRoom(code, (currentRoom) => NightGame.resetForReplay(currentRoom));
+          sessionStorage.removeItem(observerStorageKey);
+          window.location.href = `sala.html?codigo=${encodeURIComponent(code)}`;
+        }, 7000);
+      }
+    }
+
+    function render() {
+      if (redirecting) return;
+      const room = NightGame.readRoom(code);
+      const currentPlayer = room && NightGame.getPlayer(room, playerId);
+      if (!room || !currentPlayer) {
+        errorMessage.textContent = "No encontramos esta sala o tu lugar en la partida.";
+        errorMessage.hidden = false;
+        return;
+      }
+
+      if (advanceExpiredPhase()) {
+        render();
+        return;
+      }
+      if (runBotActions()) {
+        render();
+        return;
+      }
+
+      const phase = room.phase;
+      if (!["voting", "vote-result", "waiting-next-night", "game-over"].includes(phase)) {
+        const isHunterActor = phase === "hunter" &&
+          room.pendingHunterQueue &&
+          room.pendingHunterQueue[0] === currentPlayer.id;
+        if (currentPlayer.alive === false &&
+            sessionStorage.getItem(observerStorageKey) !== "true" &&
+            !isHunterActor &&
+            phase !== "game-over") {
+          pageTitle.textContent = "Siguiente Noche";
+          statusMessage.hidden = true;
+          countdown.hidden = true;
+          countdownLabel.hidden = true;
+          targetGrid.hidden = true;
+          submitVote.hidden = true;
+          voteResult.hidden = true;
+          waitingNextNight.hidden = false;
+          gameResult.hidden = true;
+          errorMessage.hidden = true;
+          renderVoteReveal(room);
+          renderHunterResults(room);
+          readyButton.hidden = false;
+          readyButton.disabled = false;
+          readyButton.textContent = "Observar partida";
+          readyStatus.replaceChildren();
+          readyStatus.hidden = true;
+          return;
+        }
+        redirecting = true;
+        routeToPhase(phase);
+        return;
+      }
+      if (selectedPhase !== phase) {
+        selectedPhase = phase;
+        selectedTargetId = null;
+      }
+
+      statusMessage.hidden = false;
+      countdown.hidden = true;
+      countdownLabel.hidden = true;
+      targetGrid.hidden = true;
+      submitVote.hidden = true;
+      voteResult.hidden = true;
+      waitingNextNight.hidden = true;
+      gameResult.hidden = true;
+      errorMessage.hidden = true;
+
+      if (phase === "voting") {
+        pageTitle.textContent = "Votación";
+        const alreadyVoted = Boolean(room.dayVotes[currentPlayer.id]);
+        const remaining = NightGame.alivePlayers(room).filter((player) => !player.bot && !room.dayVotes[player.id]).length;
+        statusMessage.hidden = !alreadyVoted && currentPlayer.alive !== false;
+        statusMessage.textContent = alreadyVoted
+          ? `Tu voto está registrado. Faltan ${remaining} voto(s).`
+          : currentPlayer.alive === false
+            ? "Estás fuera de la partida y no puedes votar."
+            : "";
+        countdownLabel.textContent = "Tiempo para votar";
+        countdownLabel.hidden = false;
+        countdown.textContent = formatTime(room.voteEndsAt);
+        countdown.hidden = false;
+        if (currentPlayer.alive !== false && !alreadyVoted) renderTargetGrid(room, currentPlayer);
+      } else if (phase === "vote-result") {
+        pageTitle.textContent = "Resultado de la votación";
+        statusMessage.textContent = "La carta solo se revela si era el Cazador.";
+        renderResult(room);
+      } else if (phase === "waiting-next-night") {
+        pageTitle.textContent = "Siguiente Noche";
+        waitingNextNight.hidden = false;
+        renderVoteReveal(room);
+        renderHunterResults(room);
+        if (currentPlayer.alive === false) {
+          const observing = sessionStorage.getItem(observerStorageKey) === "true";
+          statusMessage.hidden = true;
+          readyStatus.replaceChildren();
+          readyStatus.hidden = true;
+          readyButton.hidden = false;
+          readyButton.disabled = observing;
+          readyButton.textContent = "Observar partida";
+          if (observing) showWaitingStatus("Esperando");
+        } else {
+          statusMessage.hidden = true;
+          readyButton.hidden = false;
+          const readyIds = new Set(room.readyPlayerIds || []);
+          readyButton.disabled = readyIds.has(currentPlayer.id);
+          readyButton.textContent = "Listo";
+          if (readyButton.disabled) {
+            showWaitingStatus("Esperando");
+          } else {
+            readyStatus.replaceChildren();
+            readyStatus.hidden = true;
+          }
+        }
+      } else {
+        scheduleReplay(room);
+      }
+    }
+
+    submitVote.addEventListener("click", () => {
+      let accepted = false;
+      NightGame.updateRoom(code, (room) => {
+        const currentPlayer = NightGame.getPlayer(room, playerId);
+        const target = NightGame.getPlayer(room, selectedTargetId);
+        if (room.phase !== "voting" || !currentPlayer || currentPlayer.alive === false ||
+            !target || target.alive === false || target.id === currentPlayer.id ||
+            room.dayVotes[currentPlayer.id]) return false;
+        room.dayVotes[currentPlayer.id] = target.id;
+        accepted = true;
+        const livingVoters = NightGame.alivePlayers(room);
+        if (livingVoters.every((player) => player.bot || room.dayVotes[player.id])) {
+          NightGame.resolveDayVotes(room);
+        }
+        return true;
+      });
+      if (accepted) selectedTargetId = null;
+      render();
+    });
+
+    readyButton.addEventListener("click", () => {
+      const room = NightGame.readRoom(code);
+      const currentPlayer = room && NightGame.getPlayer(room, playerId);
+      if (currentPlayer && currentPlayer.alive === false) {
+        sessionStorage.setItem(observerStorageKey, "true");
+        if (room.phase !== "waiting-next-night") {
+          redirecting = true;
+          window.location.href = `animaini.html?codigo=${encodeURIComponent(code)}`;
+          return;
+        }
+        render();
+        return;
+      }
+      NightGame.updateRoom(code, (room) => {
+        const currentPlayer = NightGame.getPlayer(room, playerId);
+        if (room.phase !== "waiting-next-night" || !currentPlayer || currentPlayer.alive === false) return false;
+        room.readyPlayerIds = room.readyPlayerIds || [];
+        if (!room.readyPlayerIds.includes(currentPlayer.id)) room.readyPlayerIds.push(currentPlayer.id);
+        if (NightGame.allLivingReady(room)) NightGame.beginNight(room, false);
+        return true;
+      });
+      render();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === NightGame.storageKey) render();
+    });
+    window.setInterval(() => {
+      if (advanceExpiredPhase()) {
+        render();
+        return;
+      }
+      const room = NightGame.readRoom(code);
+      if (room && room.phase === "voting") {
+        countdown.textContent = formatTime(room.voteEndsAt);
+      }
+    }, 250);
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#151d3a">
+  <title>Juego Lobo | Tu rol</title>
+  <style>
+    @keyframes waiting-dots {
+      0%, 24% { width: 0; }
+      25%, 49% { width: 1ch; }
+      50%, 74% { width: 2ch; }
+      75%, 100% { width: 3ch; }
+    }
+
+    @keyframes role-card-reveal {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) rotateY(-90deg) scale(0.84);
+        filter: brightness(1.8);
+      }
+      65% {
+        opacity: 1;
+        transform: perspective(900px) rotateY(10deg) scale(1.02);
+        filter: brightness(1.15);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) rotateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    :root {
+      color-scheme: dark;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+      color: #eef1fa;
+      background: #151d3a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      height: 100vh;
+      height: 100svh;
+      margin: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(116, 101, 174, 0.4), transparent 42%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+    }
+
+    main {
+      width: fit-content;
+      max-width: 100%;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100svh - 40px);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    #role-card {
+      display: block;
+      width: min(100%, 390px);
+      max-height: min(80svh, max(0px, calc(100svh - 140px)));
+      flex: 0 1 auto;
+      min-height: 0;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 14px 40px rgba(3, 7, 24, 0.5);
+    }
+
+    #role-card.role-revealing {
+      animation: role-card-reveal 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      transform-origin: center;
+      backface-visibility: hidden;
+    }
+
+    .action {
+      min-width: 180px;
+      min-height: 50px;
+      padding: 0 24px;
+      border: 1px solid rgba(214, 230, 255, 0.6);
+      border-radius: 15px;
+      color: #1b2546;
+      background: linear-gradient(135deg, #c9dcff, #8ba8df);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action:hover {
+      background: linear-gradient(135deg, #dce9ff, #a7bdf0);
+    }
+
+    .waiting-dots {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      margin-left: 2px;
+      white-space: nowrap;
+      animation: waiting-dots 1.2s steps(1, end) infinite;
+    }
+
+    .action:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    #role-error {
+      color: #ffd1d1;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #dbe3ff;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      main {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100svh - 20px);
+      }
+
+      #role-card {
+        max-height: min(80svh, max(0px, calc(100svh - 130px)));
+      }
+    }
+
+    @media (max-height: 480px) {
+      body {
+        padding: 8px;
+      }
+
+      main {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100svh - 16px);
+      }
+
+      #role-card {
+        max-height: max(0px, calc(100svh - 110px));
+        margin-bottom: 12px;
+      }
+
+      .action {
+        min-height: 42px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+
+      #role-card.role-revealing {
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img id="role-card" alt="" hidden>
+    <p id="role-error" role="alert" hidden></p>
+    <button id="begin-button" class="action" type="button" hidden>Comencemos</button>
+    <a id="back-link" class="back-link" href="inicio.html" hidden>Volver al inicio</a>
+  </main>
+
+  <script src="partida.js"></script>
+  <script>
+    const storageKey = "nightOfHowlsRooms";
+    const code = new URLSearchParams(window.location.search).get("codigo");
+    const playerId = sessionStorage.getItem("nightOfHowlsPlayerId");
+    const roleFiles = {
+      Aldeano: "Aldeano.jpeg",
+      Cazador: "Cazador.jpeg",
+      Hechicera: "Hechicera.jpeg",
+      Lobo: "Lobo.jpeg",
+      Medico: "Medico.jpeg",
+      Vidente: "Vidente.jpeg"
+    };
+    const roleCard = document.getElementById("role-card");
+    const roleError = document.getElementById("role-error");
+    const beginButton = document.getElementById("begin-button");
+    const backLink = document.getElementById("back-link");
+    let room;
+    let currentPlayer;
+    let redirecting = false;
+
+    function showError(message) {
+      roleError.textContent = message;
+      roleError.hidden = false;
+      backLink.hidden = false;
+    }
+
+    function showWaitingState() {
+      beginButton.disabled = true;
+      beginButton.setAttribute("aria-label", "Esperando a los demás jugadores");
+      const dots = document.createElement("span");
+      dots.className = "waiting-dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.textContent = "...";
+      beginButton.replaceChildren("Esperando", dots);
+    }
+
+    function readRoom() {
+      const rooms = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      room = rooms[code];
+      currentPlayer = room && room.players.find((player) => player.id === playerId);
+      return rooms;
+    }
+
+    function navigateForPhase(phase) {
+      if (phase === "night-intro" || phase === "dawn-intro" ||
+          phase === "dawn-summary" || phase === "discussion" || phase === "vote-intro") {
+        window.location.href = `animaini.html?codigo=${encodeURIComponent(code)}`;
+      } else if (phase && phase !== "dealing") {
+        const destination = ["night-wolves", "night-doctor", "night-seer", "night-witch", "hunter"].includes(phase)
+          ? "turnos.html"
+          : "dia.html";
+        window.location.href = `${destination}?codigo=${encodeURIComponent(code)}`;
+      }
+    }
+
+    function syncRoleStatus() {
+      if (redirecting) return;
+      readRoom();
+      if (!room || !currentPlayer) return;
+      if (currentPlayer.roleSeen && room.phase !== "dealing") {
+        redirecting = true;
+        navigateForPhase(room.phase);
+      } else if (currentPlayer.roleSeen) {
+        showWaitingState();
+      }
+    }
+
+    readRoom();
+    if (!room || !currentPlayer || !room.rolesAssigned || !roleFiles[currentPlayer.role]) {
+      showError("No encontramos tu carta de rol. Vuelve a la sala e inténtalo de nuevo.");
+    } else {
+      roleCard.src = `PNG/Roles/${roleFiles[currentPlayer.role]}`;
+      roleCard.alt = `Carta de ${currentPlayer.role}`;
+      roleCard.hidden = false;
+      roleCard.classList.add("role-revealing");
+      beginButton.hidden = false;
+      if (currentPlayer.roleSeen) {
+        showWaitingState();
+      }
+      backLink.href = `sala.html?codigo=${encodeURIComponent(code)}`;
+      backLink.textContent = "Volver a la sala";
+    }
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === storageKey) syncRoleStatus();
+    });
+    syncRoleStatus();
+
+    backLink.addEventListener("click", () => {
+      sessionStorage.setItem("nightOfHowlsReturnToRoom", "true");
+    });
+
+    beginButton.addEventListener("click", () => {
+      const rooms = readRoom();
+      if (!room || !currentPlayer || !roleFiles[currentPlayer.role]) {
+        showError("No encontramos tu carta de rol. Vuelve a la sala e inténtalo de nuevo.");
+        beginButton.disabled = true;
+        return;
+      }
+
+      currentPlayer.roleSeen = true;
+      room.players.forEach((player) => {
+        if (player.alive === undefined) player.alive = true;
+      });
+      if (room.phase === "dealing" && room.players.every((player) => player.roleSeen)) {
+        NightGame.beginNight(room, true);
+      }
+      rooms[code] = room;
+      localStorage.setItem(storageKey, JSON.stringify(rooms));
+      showWaitingState();
+      syncRoleStatus();
+    });
+  </script>
+</body>
+</html>
