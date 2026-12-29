@@ -43,4 +43,4 @@ Cada tecnología del proyecto cumple una función específica dentro del juego:
 
 ## Creador y créditos
 * Las imágenes utilizadas en el juego fueron creadas con la ayuda de **Gemini**.
-* Creado por **Ana Fernanda Flores Ibarra** (`projects-by-fer`).
+* Creado por **Fernanda Ibarra** (`projects-by-fer`).
