@@ -1,0 +1,48 @@
+Aldeano
+
+No tienes habilidades especiales ni acciones durante la noche; mientras el pueblo duerme, solo puedes esperar a ver quién sobrevive al amanecer. Debes observar el comportamiento de los demás, detectar contradicciones, escuchar pistas sutiles y ayudar a identificar al Lobo antes de que elimine a todos.
+
+Acción de noche: Ninguna.
+Acción de día: Debatir, analizar y votar para encontrar al lobo
+Objetivo: Sobrevivir y eliminar al Lobo.
+
+Cazador 
+
+Ante los demás pareces un Aldeano común y corriente, y durante la noche no tienes ninguna habilidad activa. Tu verdadero poder es una carta oculta que solo se activa cuando mueres, ya sea porque el Lobo te atacó durante la noche o porque el pueblo te expulsó en la votación del día. En ese instante puedes elegir a cualquier jugador vivo para eliminarlo con tu ultima bala, sin importar su rol para llevártelo contigo y eliminarlo de inmediato del juego.
+
+Acción de noche: Ninguna.
+Acción de día: Debatir y votar como cualquier Aldeano.
+Habilidad especial: Al ser eliminado, eliges a otro jugador para que muera contigo.
+Objetivo: Ayudar al pueblo a ganar y usar tu último tiro con precisión.
+
+Vidente 
+
+Eres los ojos del pueblo en la oscuridad. Cada noche puedes elegir a un jugador en secreto para descubrir su verdadera identidad: sabrás si es el Lobo o un inocente. El reto real ocurre al amanecer: no puedes revelar tu rol ni decir directamente a quién viste, porque te convertirías en el blanco inmediato del Lobo. Debes ganarte la confianza del pueblo y guiar las sospechas con sutileza.
+
+Acción de noche: Investigar a un jugador para conocer si es Lobo o inocente.
+Acción de día: Orientar el debate y votar sin delatar tu rol.
+Objetivo: Descubrir al Lobo y lograr que el pueblo lo expulse sin exponerte.
+
+Médico
+
+Eres el escudo silencioso de la aldea. Cada noche eliges a un jugador para protegerlo del ataque del Lobo. Si el Lobo decide cazar exactamente a la persona que protegiste, el ataque falla y nadie muere esa noche. Durante el día juegas como cualquier otro integrante, intentando deducir quién está en peligro o quién está mintiendo sobre lo que pasó.
+
+Acción de noche: Elegir a un jugador para protegerlo del ataque del Lobo.
+Acción de día: Debatir, leer pistas y votar.
+Objetivo: Mantener vivos a los miembros clave del pueblo hasta atrapar al Lobo.
+
+Hechicera
+
+Controlas quién tiene derecho a hablar. Cada noche eliges a un jugador para quitarle la voz durante una ronda completa. Al amanecer, esa persona queda muda: no podrá opinar, acusar ni defenderse si los demás comienzan a sospechar de ella. Úsalo con cuidado: silenciar al Lobo lo acorrala, pero silenciar a un inocente puede condenarlo sin defensa.
+
+Acción de noche: Silenciar a un jugador por una ronda completa.
+Acción de día: Observar las consecuencias del silencio, debatir y votar.
+Objetivo: Usar el silencio estratégicamente para desequilibrar las votaciones y sobrevivir.
+
+Lobo
+
+Eres la amenaza oculta dentro de la aldea. Cada noche eliges a tu presa para eliminarla en secreto y reducir las filas del pueblo. Cuando sale el sol, tu verdadero juego apenas comienza: debes fingir inocencia, construir coartadas creíbles, desviar las sospechas hacia otros jugadores y sobrevivir a la votación diaria sin que descubran tu identidad.
+
+Acción de noche: Elegir a un jugador para eliminarlo.
+Acción de día: Engañar, acusar y votar para eliminar a los inocentes.
+Objetivo: Reducir al pueblo hasta igualar o superar en número a los sobrevivientes sin ser descubierto.

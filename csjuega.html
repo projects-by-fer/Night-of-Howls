@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b2546">
+  <title>Juego Lobo | Ayuda</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+      --ink: #eef1fa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 76% 18%, rgba(89, 106, 159, 0.45), transparent 33%),
+        linear-gradient(145deg, #151d3a 0%, #26345d 52%, #455477 100%);
+    }
+
+    body.role-dialog-open {
+      overflow: hidden;
+    }
+
+    .sky {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      width: clamp(100px, 14vw, 164px);
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      filter: drop-shadow(0 6px 9px rgba(255, 255, 255, 0.15));
+      opacity: 0.18;
+      animation: cloud-drift 32s ease-in-out infinite alternate;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .cloud::before {
+      left: 18px;
+      width: 48px;
+      height: 48px;
+    }
+
+    .cloud::after {
+      right: 19px;
+      width: 66px;
+      height: 58px;
+    }
+
+    .cloud-one {
+      top: 28%;
+      left: 9%;
+    }
+
+    .cloud-two {
+      top: 57%;
+      right: 8%;
+      transform: scale(0.78);
+      animation-delay: -12s;
+    }
+
+    .celestial {
+      position: absolute;
+      top: 11%;
+      right: 15%;
+      width: clamp(72px, 10vw, 118px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f0f3ff;
+      box-shadow: 0 0 34px 8px rgba(196, 209, 255, 0.28);
+      background-image:
+        radial-gradient(circle at 31% 29%, rgba(162, 174, 207, 0.28) 0 7%, transparent 8%),
+        radial-gradient(circle at 68% 63%, rgba(162, 174, 207, 0.2) 0 11%, transparent 12%),
+        radial-gradient(circle at 54% 17%, rgba(162, 174, 207, 0.16) 0 4%, transparent 5%),
+        linear-gradient(145deg, #fff 0%, #e1e7fc 100%);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0.9;
+      background-image:
+        radial-gradient(2px 2px at 13% 24%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 31% 12%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 54% 21%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 82% 36%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 72% 70%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 18% 62%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 91% 78%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 7% 43%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 24% 83%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 39% 29%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 46% 73%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 61% 9%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 68% 47%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 77% 17%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 86% 60%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 95% 27%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 11% 91%, #fff 50%, transparent 65%),
+        radial-gradient(2px 2px at 34% 55%, #fff 50%, transparent 65%),
+        radial-gradient(1.5px 1.5px at 57% 88%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 3% 15%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 8% 74%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 21% 33%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 28% 6%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 43% 17%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 51% 42%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 63% 63%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 74% 89%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 83% 8%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 89% 48%, #fff 50%, transparent 65%),
+        radial-gradient(1px 1px at 97% 93%, #fff 50%, transparent 65%);
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      background: #fff;
+      clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+      opacity: 0.75;
+      animation: sparkle-twinkle 2.8s ease-in-out infinite;
+      animation-delay: var(--twinkle-delay, 0s);
+    }
+
+    .sparkle-one {
+      top: 19%;
+      left: 43%;
+    }
+
+    .sparkle-two {
+      top: 41%;
+      left: 77%;
+      width: 7px;
+      height: 7px;
+      --twinkle-delay: 0.8s;
+    }
+
+    .sparkle-three {
+      top: 68%;
+      left: 28%;
+      width: 6px;
+      height: 6px;
+      --twinkle-delay: 1.6s;
+    }
+
+    .sparkle-four {
+      top: 79%;
+      left: 88%;
+      width: 8px;
+      height: 8px;
+      --twinkle-delay: 2.2s;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 94px;
+      height: 2px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), #fff);
+      box-shadow: 0 0 7px rgba(255, 255, 255, 0.7);
+      opacity: 0;
+      transform: rotate(32deg);
+      animation: shooting-star 4.5s linear infinite;
+      animation-delay: var(--shooting-delay, 0.3s);
+    }
+
+    .shooting-star::after {
+      position: absolute;
+      top: -1px;
+      right: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 7px 2px rgba(255, 255, 255, 0.85);
+      content: "";
+    }
+
+    .shooting-star-one {
+      top: 18%;
+      left: 14%;
+      --shooting-delay: 0.1s;
+    }
+
+    .shooting-star-two {
+      top: 56%;
+      left: 76%;
+      --shooting-delay: 1.2s;
+    }
+
+    .shooting-star-three {
+      top: 33%;
+      left: 48%;
+      --shooting-delay: 2.4s;
+    }
+
+    .shooting-star-four {
+      top: 77%;
+      left: 25%;
+      --shooting-delay: 3.6s;
+    }
+
+    @keyframes cloud-drift {
+      to {
+        translate: 18px 0;
+      }
+    }
+
+    @keyframes role-card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) rotateY(-14deg) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotateY(0) scale(1);
+      }
+    }
+
+    @keyframes card-flip {
+      0% {
+        transform: perspective(900px) rotateY(0deg) rotate(var(--card-tilt));
+      }
+      50% {
+        transform: perspective(900px) rotateY(180deg) rotate(var(--card-tilt));
+      }
+      100% {
+        transform: perspective(900px) rotateY(360deg) rotate(var(--card-tilt));
+      }
+    }
+
+    @keyframes role-dialog-flip {
+      from {
+        transform: rotateY(0deg);
+      }
+      to {
+        transform: rotateY(180deg);
+      }
+    }
+
+    @keyframes sparkle-twinkle {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.65);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(45deg);
+      }
+    }
+
+    @keyframes shooting-star {
+      0%, 67% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(32deg);
+      }
+      70% {
+        opacity: 0.9;
+      }
+      78%, 100% {
+        opacity: 0;
+        transform: translate(190px, 110px) rotate(32deg);
+      }
+    }
+
+    .horizon {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .landscape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      padding: 16px;
+    }
+
+    main {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 24px 36px;
+      display: grid;
+      align-content: center;
+      border: 1px solid rgba(212, 221, 255, 0.17);
+      border-radius: 28px;
+      background: rgba(24, 32, 59, 0.82);
+      box-shadow: 0 24px 70px rgba(4, 9, 28, 0.4);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 36px;
+      left: 28px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid rgba(210, 220, 255, 0.25);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .back-button:hover {
+      transform: translateX(-2px);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .back-button:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .guide-card {
+      min-width: 0;
+      min-height: 310px;
+      padding: 22px 14px 18px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid rgba(210, 220, 255, 0.2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      text-align: center;
+      color: inherit;
+      font: inherit;
+      cursor: default;
+      appearance: none;
+    }
+
+    #how-to-play-card,
+    #village-guide-card,
+    #about-card {
+      cursor: pointer;
+    }
+
+    .guide-card:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 4px;
+    }
+
+    #how-to-play-card {
+      --card-tilt: -4deg;
+    }
+
+    #village-guide-card {
+      --card-tilt: 3deg;
+    }
+
+    .guide-grid > .guide-card:last-child {
+      --card-tilt: -2deg;
+    }
+
+    .card-art {
+      position: relative;
+      width: min(156px, 100%);
+      aspect-ratio: 3 / 4;
+      transform: rotate(var(--card-tilt));
+      transform-style: preserve-3d;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(210, 220, 255, 0.34);
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 12px 28px rgba(4, 9, 28, 0.4);
+      backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .guide-card:hover .card-art {
+      animation: card-flip 850ms ease-in-out;
+    }
+
+    .guide-card-title,
+    .guide-card h2 {
+      display: block;
+      margin: 0;
+      color: #eef1fa;
+      font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .rules-open,
+    .roles-open,
+    .about-open {
+      align-content: start;
+      overflow-y: auto;
+      padding: 14px 36px 12px;
+    }
+
+    .rules-view,
+    .roles-view,
+    .about-view {
+      padding: 44px 8px 8px;
+    }
+
+    #back-to-options,
+    #back-from-roles,
+    #back-from-about {
+      top: 18px;
+    }
+
+    .rules-view h1,
+    .roles-view h1,
+    .about-view h1 {
+      margin: 0 0 6px;
+      color: #f3e5c4;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      text-align: center;
+    }
+
+    .about-view {
+      width: min(760px, 100%);
+      margin: 0 auto;
+    }
+
+    .about-content {
+      padding: clamp(18px, 3vw, 30px);
+      border: 1px solid rgba(210, 220, 255, 0.2);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .about-content p {
+      margin: 0 0 16px;
+      color: #d4dced;
+      font-size: clamp(1rem, 1.5vw, 1.1rem);
+      line-height: 1.65;
+    }
+
+    .about-content p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .about-links {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid rgba(210, 220, 255, 0.18);
+      list-style: none;
+    }
+
+    .about-links a {
+      color: #f3e5c4;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .about-links a:hover {
+      color: #ffffff;
+    }
+
+    .roles-view h1 {
+      margin-bottom: 14px;
+    }
+
+    .rules-intro,
+    .rule-item p {
+      margin: 0;
+      color: #d4dced;
+      font-size: 0.9rem;
+      line-height: 1.42;
+    }
+
+    .rules-intro {
+      margin-bottom: 8px;
+    }
+
+    .rule-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .rule-item {
+      min-width: 0;
+      padding: 0 10px;
+      border-left: 2px solid rgba(210, 220, 255, 0.24);
+    }
+
+    .rule-item h2 {
+      margin: 0 0 2px;
+      color: #f3e5c4;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .role-grid {
+      display: grid;
+      width: min(600px, 100%);
+      grid-template-columns: repeat(3, minmax(0, 190px));
+      justify-content: center;
+      gap: 12px;
+      max-width: 100%;
+      margin: 0 auto;
+      perspective: 1200px;
+    }
+
+    .role-card {
+      display: grid;
+      justify-items: center;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      perspective: 900px;
+    }
+
+    .role-card:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 4px;
+      border-radius: 14px;
+    }
+
+    .role-card-image {
+      display: block;
+      width: min(190px, 100%);
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border: 1px solid rgba(210, 220, 255, 0.34);
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 12px 28px rgba(4, 9, 28, 0.4);
+      transition: transform 220ms ease;
+    }
+
+    @media (max-height: 650px) and (min-width: 641px) {
+      main.roles-open {
+        overflow-y: hidden;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .role-grid {
+        grid-template-columns: repeat(3, minmax(0, 175px));
+        gap: 6px 16px;
+      }
+
+      .role-card-image {
+        width: min(175px, 100%);
+      }
+
+      .roles-view h1 {
+        margin-bottom: 4px;
+      }
+
+      .roles-view {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+    }
+
+    .role-card:hover .role-card-image {
+      transform: translateY(-4px) rotateY(-5deg);
+    }
+
+    .roles-open .role-card {
+      transform-origin: center;
+      animation: role-card-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-delay: var(--role-delay, 0ms);
+    }
+
+    .roles-open .role-card:nth-child(2) {
+      --role-delay: 40ms;
+    }
+
+    .roles-open .role-card:nth-child(3) {
+      --role-delay: 80ms;
+    }
+
+    .roles-open .role-card:nth-child(4) {
+      --role-delay: 120ms;
+    }
+
+    .roles-open .role-card:nth-child(5) {
+      --role-delay: 160ms;
+    }
+
+    .roles-open .role-card:nth-child(6) {
+      --role-delay: 200ms;
+    }
+
+    .role-dialog {
+      position: fixed;
+      width: min(460px, calc(100vw - 32px), calc(75svh - 24px));
+      height: auto;
+      aspect-ratio: 3 / 4;
+      max-width: none;
+      max-height: calc(100svh - 32px);
+      padding: 0;
+      overflow: visible;
+      border: 1px solid rgba(212, 221, 255, 0.3);
+      border-radius: 20px;
+      color: var(--ink);
+      background: transparent;
+      perspective: 1200px;
+    }
+
+    .role-dialog::backdrop {
+      background: rgba(5, 9, 28, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .role-dialog-flip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .role-dialog-flip.is-flipping {
+      animation: role-dialog-flip 700ms ease-in-out forwards;
+    }
+
+    .role-dialog-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 19px;
+      backface-visibility: hidden;
+    }
+
+    .role-dialog-front {
+      display: grid;
+      place-items: center;
+      background: rgba(24, 32, 59, 0.95);
+    }
+
+    .role-dialog-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .role-dialog-back {
+      overflow-y: auto;
+      padding: 58px 28px 28px;
+      transform: rotateY(180deg);
+      border: 1px solid rgba(212, 221, 255, 0.3);
+      background: rgba(24, 32, 59, 0.98);
+    }
+
+    .role-dialog-back h2 {
+      margin: 0 0 12px;
+      color: #f3e5c4;
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      text-align: center;
+    }
+
+    .role-dialog-back p {
+      margin: 0;
+      color: #d4dced;
+      font-size: clamp(1.05rem, 2.4vw, 1.15rem);
+      line-height: 1.6;
+    }
+
+    .role-dialog-back p strong {
+      color: #f3e5c4;
+      font-weight: 700;
+    }
+
+    .role-dialog-close {
+      position: absolute;
+      z-index: 1;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid rgba(210, 220, 255, 0.3);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(15, 22, 45, 0.8);
+      font: inherit;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .role-dialog-close:focus-visible {
+      outline: 3px solid #e8a578;
+      outline-offset: 3px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        place-items: start center;
+      }
+
+      .page-wrap {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 16px;
+      }
+
+      main {
+        height: auto;
+        min-height: calc(100svh - 32px);
+        padding: 74px 16px 18px;
+      }
+
+      main.rules-open {
+        padding: 18px 16px;
+      }
+
+      main.roles-open {
+        padding: 18px 16px;
+      }
+
+      main.about-open {
+        padding: 18px 16px;
+      }
+
+      .rules-view {
+        padding: 56px 0 8px;
+      }
+
+      .about-view {
+        padding: 56px 0 8px;
+      }
+
+      .rule-list {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .guide-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .guide-card {
+        min-height: 190px;
+        grid-template-columns: 112px minmax(0, 1fr);
+        grid-template-rows: 1fr;
+        gap: 16px;
+        padding: 14px;
+      }
+
+      .card-art {
+        width: min(112px, 100%);
+      }
+
+      .back-button {
+        top: 18px;
+        left: 18px;
+      }
+
+      #back-to-options,
+      #back-from-roles,
+      #back-from-about {
+        left: 18px;
+      }
+
+      .role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 8px;
+      }
+
+      .role-card-image {
+        width: min(140px, 100%);
+      }
+
+      .role-dialog {
+        width: min(calc(100vw - 28px), calc(75svh - 21px));
+        height: auto;
+        aspect-ratio: 3 / 4;
+        max-height: calc(100svh - 28px);
+      }
+
+      .role-dialog-back {
+        padding: 58px 20px 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .roles-open .role-card {
+        animation-delay: 0ms;
+      }
+    }
+  </style>
+  <style>
+    @media (max-width: 768px), (max-height: 600px) and (max-width: 900px) {
+      html,
+      body,
+      body * {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar,
+      body *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="stars"></div>
+    <div class="sparkle sparkle-one"></div>
+    <div class="sparkle sparkle-two"></div>
+    <div class="sparkle sparkle-three"></div>
+    <div class="sparkle sparkle-four"></div>
+    <div class="shooting-star shooting-star-one"></div>
+    <div class="shooting-star shooting-star-two"></div>
+    <div class="shooting-star shooting-star-three"></div>
+    <div class="shooting-star shooting-star-four"></div>
+    <div class="celestial"></div>
+    <div class="horizon">
+      <svg class="landscape" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 625Q500 465 1000 625V700H0Z" fill="#0d142d" opacity=".27"/>
+        <g fill="#090f25">
+          <path d="M130 589 158 528 144 528 169 484 154 484 181 433 208 484 193 484 218 528 204 528 232 568Z"/>
+          <path d="M238 567 259 522 247 522 267 487 255 487 278 447 301 487 289 487 309 522 297 522 318 556Z"/>
+          <path d="M750 565 777 524 762 524 787 480 773 480 800 430 827 480 813 480 838 524 823 524 850 584Z"/>
+          <path d="M176 565h18v13h-18zM270 550h16v11h-16zM792 562h16v12h-16z"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <main>
+      <a class="back-button" href="index.html" aria-label="Volver al inicio" title="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <section class="guide-grid" aria-labelledby="options-title">
+        <h1 id="options-title" class="visually-hidden">Opciones de ayuda</h1>
+        <button id="how-to-play-card" class="guide-card" type="button" aria-label="Abrir Cómo se juega">
+          <div class="card-art">
+            <img class="card-face card-front" src="PNG/Como jugar.jpeg" alt="Carta: Cómo se juega" width="864" height="1152">
+            <img class="card-face card-back" src="PNG/atras.jpeg" alt="" aria-hidden="true" width="864" height="1152">
+          </div>
+          <span class="guide-card-title">Cómo se juega</span>
+        </button>
+        <button id="village-guide-card" class="guide-card" type="button" aria-label="Abrir Explicación de Roles">
+          <div class="card-art">
+            <img class="card-face card-front" src="PNG/guia de la aldea.jpeg" alt="Carta: Guía de la aldea" width="864" height="1152">
+            <img class="card-face card-back" src="PNG/atras.jpeg" alt="" aria-hidden="true" width="864" height="1152">
+          </div>
+          <span class="guide-card-title">Guía de la aldea</span>
+        </button>
+        <button id="about-card" class="guide-card" type="button" aria-label="Abrir Sobre este proyecto">
+          <div class="card-art">
+            <img class="card-face card-front" src="PNG/acerca de.jpeg" alt="Carta: Acerca de" width="864" height="1152">
+            <img class="card-face card-back" src="PNG/atras.jpeg" alt="" aria-hidden="true" width="864" height="1152">
+          </div>
+          <span class="guide-card-title">Acerca de</span>
+        </button>
+      </section>
+      <section id="rules-view" class="rules-view" aria-labelledby="rules-title" hidden>
+        <button id="back-to-options" class="back-button" type="button" aria-label="Volver a las secciones" title="Volver a las secciones">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1 id="rules-title" tabindex="-1">Cómo se juega</h1>
+        <p class="rules-intro">El juego se divide en <strong>rondas alternas de Noche y Día</strong>. Al iniciar la partida, cada jugador recibe una identidad secreta y un bando: el objetivo de la mayoría es descubrir y expulsar a la amenaza oculta, mientras que esta intenta pasar desapercibida y reducir al grupo hasta superarlo en número.</p>
+        <div class="rule-list">
+          <section class="rule-item">
+            <h2>Fase de Noche (en secreto)</h2>
+            <p>Todos los jugadores duermen y no pueden comunicarse. Quienes tengan una acción disponible la realizan en privado desde su pantalla, en silencio y sin que los demás sepan qué ocurrió.</p>
+          </section>
+          <section class="rule-item">
+            <h2>Amanecer (anuncios)</h2>
+            <p>El juego revela qué pasó durante la noche: si todos amanecieron a salvo, si alguien fue eliminado o si ocurrió algún efecto especial para esa ronda.</p>
+          </section>
+          <section class="rule-item">
+            <h2>Fase de Día (debate)</h2>
+            <p>Comienza un tiempo de discusión donde los jugadores vivos comparten sospechas, buscan contradicciones, defienden su inocencia y tratan de deducir quién está mintiendo.</p>
+          </section>
+          <section class="rule-item">
+            <h2>Votación</h2>
+            <p>Al terminar el debate, todos votan por un sospechoso para expulsarlo de la partida. El jugador con más votos queda eliminado. (En caso de empate, nadie sale en esa ronda).</p>
+          </section>
+          <section class="rule-item">
+            <h2>Fin de la ronda o de la partida</h2>
+            <p>Después de cada eliminación se revisa si alguno de los bandos cumplió su objetivo. Si ambos siguen en pie, cae de nuevo la noche y se repite el ciclo hasta que haya un ganador.</p>
+          </section>
+        </div>
+      </section>
+      <section id="roles-view" class="roles-view" aria-labelledby="roles-title" hidden>
+        <button id="back-from-roles" class="back-button" type="button" aria-label="Volver a las secciones" title="Volver a las secciones">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1 id="roles-title" tabindex="-1">Explicación de Roles</h1>
+        <div class="role-grid" aria-label="Cartas de roles">
+          <button class="role-card" type="button" data-role="aldeano" aria-label="Ver explicación de Aldeano">
+            <img class="role-card-image" src="PNG/Roles/Aldeano.jpeg" alt="Carta de Aldeano" width="864" height="1152">
+          </button>
+          <button class="role-card" type="button" data-role="cazador" aria-label="Ver explicación de Cazador">
+            <img class="role-card-image" src="PNG/Roles/Cazador.jpeg" alt="Carta de Cazador" width="864" height="1152">
+          </button>
+          <button class="role-card" type="button" data-role="vidente" aria-label="Ver explicación de Vidente">
+            <img class="role-card-image" src="PNG/Roles/Vidente.jpeg" alt="Carta de La vidente" width="864" height="1152">
+          </button>
+          <button class="role-card" type="button" data-role="medico" aria-label="Ver explicación de Médico">
+            <img class="role-card-image" src="PNG/Roles/Medico.jpeg" alt="Carta de El médico" width="864" height="1152">
+          </button>
+          <button class="role-card" type="button" data-role="hechicera" aria-label="Ver explicación de Hechicera">
+            <img class="role-card-image" src="PNG/Roles/Hechicera.jpeg" alt="Carta de Hechicera" width="864" height="1152">
+          </button>
+          <button class="role-card" type="button" data-role="lobo" aria-label="Ver explicación de Lobo">
+            <img class="role-card-image" src="PNG/Roles/Lobo.jpeg" alt="Carta de Lobo" width="864" height="1152">
+          </button>
+        </div>
+      </section>
+      <section id="about-view" class="about-view" aria-labelledby="about-title" hidden>
+        <button id="back-from-about" class="back-button" type="button" aria-label="Volver a las secciones" title="Volver a las secciones">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1 id="about-title" tabindex="-1">Sobre este proyecto</h1>
+        <div class="about-content">
+          <p><strong>Night of Howls</strong> nació como un experimento personal para mi portafolio y una excusa para probar nuevas formas de programar fuera de lo que hago normalmente.</p>
+          <p>Quería construir un juego básico pero con mucho cariño, inspirado en el clásico <em>Werewolf</em>, enfocándome en la lógica de rondas, estados y experiencia de usuario en un ambiente misterioso pero tierno.</p>
+          <ul class="about-links">
+            <li><strong>GitHub:</strong> <a href="https://github.com/projects-by-fer" target="_blank" rel="noopener noreferrer">github.com/projects-by-fer</a></li>
+            <li><strong>Contacto:</strong> <a href="mailto:ana.fernanda.ibarra03@gmail.com">ana.fernanda.ibarra03@gmail.com</a></li>
+          </ul>
+        </div>
+      </section>
+      <dialog id="role-dialog" class="role-dialog" aria-labelledby="role-dialog-title">
+        <button id="role-dialog-close" class="role-dialog-close" type="button" aria-label="Cerrar explicación">×</button>
+        <div class="role-dialog-flip">
+          <div class="role-dialog-face role-dialog-front" aria-hidden="true">
+            <img id="role-dialog-image" src="" alt="">
+          </div>
+          <section class="role-dialog-face role-dialog-back">
+            <h2 id="role-dialog-title"></h2>
+            <p id="role-dialog-summary"></p>
+          </section>
+        </div>
+      </dialog>
+    </main>
+  </div>
+  <script>
+    const main = document.querySelector("main");
+    const homeBack = document.querySelector(".back-button");
+    const optionsView = document.querySelector(".guide-grid");
+    const rulesView = document.getElementById("rules-view");
+    const rulesTitle = document.getElementById("rules-title");
+    const rolesView = document.getElementById("roles-view");
+    const rolesTitle = document.getElementById("roles-title");
+    const aboutView = document.getElementById("about-view");
+    const aboutTitle = document.getElementById("about-title");
+    const howToPlayCard = document.getElementById("how-to-play-card");
+    const villageGuideCard = document.getElementById("village-guide-card");
+    const aboutCard = document.getElementById("about-card");
+    const backToOptions = document.getElementById("back-to-options");
+    const backFromRoles = document.getElementById("back-from-roles");
+    const backFromAbout = document.getElementById("back-from-about");
+    const roleDialog = document.getElementById("role-dialog");
+    const roleDialogFlip = roleDialog.querySelector(".role-dialog-flip");
+    const roleDialogClose = document.getElementById("role-dialog-close");
+    const roleDialogImage = document.getElementById("role-dialog-image");
+    const roleDialogTitle = document.getElementById("role-dialog-title");
+    const roleDialogSummary = document.getElementById("role-dialog-summary");
+    let lastTransitionCard = howToPlayCard;
+    let activeRoleCard;
+
+    const roleDetails = {
+      aldeano: {
+        title: "Aldeano",
+        image: "PNG/Roles/Aldeano.jpeg",
+        description: "No tienes habilidades especiales ni despiertas durante la noche, pero eres el corazón de la aldea. Tu verdadera fuerza está durante el día: observar, escuchar, detectar contradicciones y usar tu voto con inteligencia para ayudar a descubrir al Lobo antes de que sea demasiado tarde."
+      },
+      cazador: {
+        title: "Cazador",
+        image: "PNG/Roles/Cazador.jpeg",
+        description: "Ante los demás pareces un Aldeano común y no actúas de noche, pero guardas una **carta oculta**. Si eres eliminado, ya sea por el ataque del Lobo o por la votación del pueblo, tu habilidad se activa al instante: puedes elegir a **cualquier jugador vivo** para llevártelo contigo."
+      },
+      vidente: {
+        title: "Vidente",
+        image: "PNG/Roles/Vidente.jpeg",
+        description: "Eres los ojos de la aldea en la oscuridad. Cada noche eliges a un jugador en secreto para descubrir si es el Lobo o un inocente. Tu mayor reto llega al amanecer: **no puedes delatar tu rol ni decirlo directamente**, así que debes guiar las sospechas del pueblo con sutileza y ganarte su confianza."
+      },
+      medico: {
+        title: "Médico",
+        image: "PNG/Roles/Medico.jpeg",
+        description: "Eres el escudo silencioso del pueblo. Cada noche eliges a un jugador para protegerlo del ataque del Lobo. Si el Lobo decide cazar exactamente a la persona que cuidaste, el ataque falla y nadie muere esa noche. Durante el día, observa y vota como cualquier otro habitante."
+      },
+      hechicera: {
+        title: "Hechicera",
+        image: "PNG/Roles/Hechicera.jpeg",
+        description: "Controlas el silencio de la aldea. Cada noche eliges a un jugador para **quitarle la voz durante una ronda completa**. Al amanecer, esa persona no podrá hablar, opinar ni defenderse si los demás sospechan de ella. Un silencio bien usado puede acorralar al Lobo... o condenar a un inocente."
+      },
+      lobo: {
+        title: "Lobo",
+        image: "PNG/Roles/Lobo.jpeg",
+        description: "Eres la amenaza oculta dentro de la aldea. Cada noche eliges a una presa en secreto para reducir las filas del pueblo. Al salir el sol, tu verdadero juego comienza: debes **fingir inocencia**, desviar las sospechas hacia otros y sobrevivir a la votación hasta igualar o superar en número a los sobrevivientes."
+      }
+    };
+
+    function showRules() {
+      optionsView.hidden = true;
+      rulesView.hidden = false;
+      homeBack.hidden = true;
+      main.classList.add("rules-open");
+      rulesTitle.focus({ preventScroll: true });
+    }
+
+    function showRoles() {
+      optionsView.hidden = true;
+      rolesView.hidden = false;
+      homeBack.hidden = true;
+      main.classList.add("roles-open");
+      rolesTitle.focus({ preventScroll: true });
+    }
+
+    function showAbout() {
+      optionsView.hidden = true;
+      aboutView.hidden = false;
+      homeBack.hidden = true;
+      main.classList.add("about-open");
+      aboutTitle.focus({ preventScroll: true });
+    }
+
+    function returnToOptions() {
+      rulesView.hidden = true;
+      rolesView.hidden = true;
+      aboutView.hidden = true;
+      optionsView.hidden = false;
+      homeBack.hidden = false;
+      main.classList.remove("rules-open", "roles-open", "about-open");
+      lastTransitionCard.focus();
+    }
+
+    howToPlayCard.addEventListener("click", () => {
+      lastTransitionCard = howToPlayCard;
+      showRules();
+    });
+
+    villageGuideCard.addEventListener("click", () => {
+      lastTransitionCard = villageGuideCard;
+      showRoles();
+    });
+
+    aboutCard.addEventListener("click", () => {
+      lastTransitionCard = aboutCard;
+      showAbout();
+    });
+
+    backToOptions.addEventListener("click", returnToOptions);
+    backFromRoles.addEventListener("click", returnToOptions);
+    backFromAbout.addEventListener("click", returnToOptions);
+
+    function renderRoleDescription(description) {
+      roleDialogSummary.replaceChildren();
+      const sections = description.split(/(\*\*[^*]+\*\*)/g);
+      for (const [index, section] of sections.entries()) {
+        if (index % 2 === 0) {
+          roleDialogSummary.append(document.createTextNode(section));
+        } else {
+          const emphasis = document.createElement("strong");
+          emphasis.textContent = section.slice(2, -2);
+          roleDialogSummary.append(emphasis);
+        }
+      }
+    }
+
+    document.querySelectorAll(".role-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const role = roleDetails[card.dataset.role];
+        activeRoleCard = card;
+        roleDialogTitle.textContent = role.title;
+        roleDialogImage.src = role.image;
+        roleDialogImage.alt = `Carta de ${role.title}`;
+        renderRoleDescription(role.description);
+        roleDialogFlip.classList.remove("is-flipping");
+        roleDialog.showModal();
+        document.body.classList.add("role-dialog-open");
+        roleDialogClose.focus();
+        requestAnimationFrame(() => roleDialogFlip.classList.add("is-flipping"));
+      });
+    });
+
+    roleDialog.addEventListener("click", (event) => {
+      if (event.target === roleDialog) {
+        roleDialog.close();
+      }
+    });
+
+    roleDialog.addEventListener("close", () => {
+      document.body.classList.remove("role-dialog-open");
+      roleDialogFlip.classList.remove("is-flipping");
+      if (activeRoleCard) {
+        activeRoleCard.focus();
+      }
+    });
+
+    roleDialogClose.addEventListener("click", () => roleDialog.close());
+  </script>
+</body>
+</html>

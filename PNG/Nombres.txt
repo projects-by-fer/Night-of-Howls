@@ -1,0 +1,26 @@
+#	Animalito
+1	Zorrito naranja
+2	Osito café
+3	Conejito blanco
+4	Gatito carey
+5	Panda
+6	Búho
+7	Mapache
+8	Ciervo
+9	Pingüino
+10	Koala
+11	Erizo
+12	Ardilla roja
+13	Foca
+14	Nutria marina
+15	Tejón
+16	Castor
+17	Perro salchicha
+18	Vaquita	
+19	Ranita
+20	Patito
+21	Cerdito	
+22	Oveja
+23	Cabrita
+24	Alpaca
+25	Hurón
