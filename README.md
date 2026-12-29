@@ -2,6 +2,8 @@
 
 Juego digital de deducción social inspirado en *Werewolf* (Hombre Lobo), desarrollado con HTML5, CSS3 y JavaScript para jugarse en navegador y proyectado para empaquetarse como aplicación Android sin anuncios ni compras integradas.
 
+Link: https://projects-by-fer.github.io/Night-of-Howls/
+
 ## Función de la aplicación
 
 **Night of Howls** organiza partidas de deducción social entre jugadores y bots con avatares de animales, alternando fases de noche y día hasta que se cumple la condición de victoria de uno de los bandos:
